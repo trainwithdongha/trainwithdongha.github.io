@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>운동 노트</title>
+<meta name="claude:search" content="트레이너가 회원별 운동 프로그램을 올리고, 회원이 세트·횟수·무게를 기록하고, 트레이너가 코멘트를 남기는 운동 일지 앱입니다. 주간 일정, 목표와 실제 비교, 지난주 복사 기능이 있고 파란 상단에 바벨 그림이 있습니다. PT 회원관리, 운동일지, workout log, coaching app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d49c9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10141f);--ink:light-dark(#141a2b,#eef1f8);--soft:light-dark(#59627a,#a5aec4);--line:light-dark(#d9deea,#323a50);--fill:light-dark(#f1f4fb,#1b2132);--blue:light-dark(#1d49c9,#8fabff);--band:#1d49c9;--yellow:#ffc91f;--red:light-dark(#c4232f,#ff8b91);--ok:light-dark(#fff6d2,#3a3313);--onblue:light-dark(#fff,#10141f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,6vw,42px);line-height:1.1;font-weight:800}h2{font-size:21px;font-weight:800;line-height:1.3}h3{font-size:17px;font-weight:600}
+.w{width:min(100% - 32px,760px);margin-inline:auto}
+header{background:var(--band);color:#fff;padding:14px 0 26px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.top b{font-weight:800}header p{margin-top:8px;color:#dfe7ff}
+main{padding:24px 0 72px;display:grid;gap:20px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+button.txt{border:0;background:none;color:var(--blue);padding-inline:8px}button.del{color:var(--red)}
+header button{background:transparent;border-color:#8ca6f2;color:#fff}header button[aria-pressed=true]{background:#fff;color:#1d49c9;border-color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+input,textarea,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
+textarea{min-height:84px;resize:vertical}label{display:grid;gap:4px;font-size:14px;color:var(--soft)}label>*{font-size:16px;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}
+.soft{color:var(--soft);font-size:15px}
+.bar{display:flex;align-items:center;justify-content:center;height:92px;margin-top:20px;position:relative}
+.bar::before{content:"";position:absolute;inset-inline:0;height:8px;border-radius:4px;background:#cfd8ee}
+.side{display:flex;align-items:center;gap:4px;position:relative}.side:first-child{flex-direction:row-reverse}
+.grip{width:34%;height:12px;border-inline:8px solid #fff;position:relative}
+.pl{width:16px;height:86px;border-radius:5px;border:2px dashed #8ca6f2}.pl.on{border:0;background:var(--yellow)}.pl:nth-child(n+3){height:70px}.pl:nth-child(n+5){height:54px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.days button{padding:6px 0;display:grid;justify-items:center;line-height:1.25;border-color:transparent;font-size:15px}.days small{font-size:13px;color:var(--soft);font-weight:400}
+.days button[aria-pressed=true]{background:var(--fill);border-color:var(--blue)}.days i{width:8px;height:8px;border-radius:50%;margin-top:3px}.days i.p{border:2px solid var(--blue)}.days i.d{background:var(--blue)}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px}
+.ex{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.do{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.do input[type=checkbox]{width:44px;height:44px;min-height:0;margin:0;accent-color:#1d49c9}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ex.on{background:var(--ok);margin-inline:-18px;padding:14px 18px}
+.say{background:var(--fill);border-radius:12px;padding:14px 16px;white-space:pre-wrap}
+.say b{display:block;font-size:14px;color:var(--blue)}
+.tag{font-size:14px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--fill)}.tag.hot{background:var(--yellow);color:#141a2b}
+.mem{width:100%;text-align:start;display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:16px 18px;border-radius:16px;align-items:center}
+.cmp{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px 10px;font-size:15px}.cmp>*{padding-top:6px;border-top:1px solid var(--line)}.cmp .h{border:0;color:var(--soft);font-size:14px;padding:0}.diff{font-weight:800;color:var(--blue)}.miss{color:var(--red)}
+.empty{padding:28px 18px;text-align:center;background:var(--fill);border-radius:16px}
+#st{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:24px;font-size:15px;z-index:5;max-width:92vw}#st:empty{display:none}#st button{min-height:32px;padding:0 10px;margin-left:8px}
+a{color:var(--blue)}
+@media(max-width:380px){.days button{font-size:14px}.card{padding:16px 14px}.ex.on{margin-inline:-14px;padding-inline:14px}}
+</style>
+</head>
+<body>
+<div id="app"><header><div class="w"><h1>운동 노트</h1><p>불러오는 중입니다.</p></div></header></div>
+<div id="st" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script>
+{
+// ---------- 도우미 ----------
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const copy = o => JSON.parse(JSON.stringify(o));
+const uid = () => crypto.randomUUID();
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const day = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const add = (s, n) => { const d = day(s); d.setDate(d.getDate()+n); return iso(d); };
+const today = () => iso(new Date());
+const monday = s => add(s, -((day(s).getDay()+6)%7));
+const DOW = '일월화수목금토';
+const nice = s => { const d = day(s); return `${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`; };
+const num = v => /^\d+(\.\d+)?$/.test(String(v).trim());
+const amount = x => [x.sets && `${x.sets}${num(x.sets)?'세트':''}`, x.reps && `${x.reps}${num(x.reps)?'회':''}`, x.weight ? `${x.weight}${num(x.weight)?'kg':''}` : ''].filter(Boolean).join(' × ') || '자유롭게';
+const link = u => /^https?:\/\//i.test(u||'') ? `<a href="${esc(u)}" target="_blank" rel="noopener">자세 영상</a>` : '';
+const EFFORT = ['가벼웠어요','적당했어요','힘들었어요','통증이 있었어요'];
+
+// ---------- 저장소: 체험용 / Supabase ----------
+const KEY = 'training-demo-v1';
+function sample() {
+  const t = today(), m = monday(t);
+  const ex = (name, sets, reps, weight='') => ({ id: uid(), name, sets:String(sets), reps:String(reps), weight:String(weight), video:'' });
+  const people = [{id:'a',name:'하늘'},{id:'b',name:'도윤'},{id:'c',name:'서연'}];
+  const plans = {
+    a: [[0,'하체와 코어',()=>[ex('고블릿 스쿼트',3,12,12),ex('힙 브리지',3,15),ex('플랭크',3,'30초')]],[3,'상체',()=>[ex('랫풀다운',3,12,25),ex('덤벨 숄더프레스',3,10,5)]]],
+    b: [[1,'가슴과 등',()=>[ex('벤치프레스',4,8,50),ex('시티드 로우',4,10,40)]],[4,'하체',()=>[ex('스쿼트',4,8,70),ex('레그 컬',3,12,30)]]],
+    c: [[2,'전신 순환',()=>[ex('스텝업',3,12),ex('밴드 로우',3,15),ex('데드버그',3,10)]]]
+  };
+  const ws = [];
+  for (const p of people) for (const w of [-7,0]) for (const [d,title,f] of plans[p.id]) {
+    const date = add(m, d+w), x = { id: uid(), member_id: p.id, date, title, note: p.id==='a'&&d===0 ? '무릎이 발끝 방향을 따라가게 앉아 주세요.' : '', exercises: f(), log:null, feedback:null };
+    if (date < t) {
+      x.log = { entries: Object.fromEntries(x.exercises.map((e,i)=>[e.id,{done:!(p.id==='b'&&i===1),sets:e.sets,reps:e.reps,weight:e.weight}])), effort: EFFORT[1], memo: p.id==='b'?'시간이 부족해서 마지막 운동은 못 했어요.':'', submitted:true, saved_at:new Date().toISOString() };
+      if (w < 0) x.feedback = { body:'끝까지 잘하셨어요. 다음 주도 같은 무게로 자세를 더 다듬어 봐요.', saved_at:new Date().toISOString() };
+    }
+    ws.push(x);
+  }
+  // 어느 요일에 열어도 오늘 운동이 보이도록
+  if (!ws.some(w => w.member_id==='a' && w.date===t)) ws.push({id:uid(),member_id:'a',date:t,title:'오늘의 전신 운동',note:'무게보다 호흡에 집중해 주세요.',exercises:[ex('고블릿 스쿼트',3,12,14),ex('랫풀다운',3,12,25),ex('플랭크',3,'40초')],log:null,feedback:null});
+  return { members: people, workouts: ws };
+}
+const demo = {
+  live: false, role: 'trainer', data: null,
+  async load() {
+    if (!this.data) { try { this.data = JSON.parse(localStorage.getItem(KEY)); } catch {} }
+    if (!this.data) this.data = sample();
+    const d = copy(this.data), member = this.role === 'member';
+    return { me: member ? {...d.members[0], role:'member'} : {id:'t',name:'트레이너',role:'trainer'}, members: d.members, workouts: member ? d.workouts.filter(w=>w.member_id===d.members[0].id) : d.workouts };
+  },
+  keep() { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch {} },
+  find(id) { return this.data.workouts.find(w => w.id === id); },
+  async saveWorkouts(list) { for (const w of list) { const o = this.find(w.id); if (o) Object.assign(o, copy(w)); else this.data.workouts.push({...copy(w), log:null, feedback:null}); } this.keep(); },
+  async removeWorkout(id) { this.data.workouts = this.data.workouts.filter(w => w.id !== id); this.keep(); },
+  async saveLog(id, log) { this.find(id).log = log; this.keep(); },
+  async saveFeedback(id, body) { this.find(id).feedback = body ? { body, saved_at:new Date().toISOString() } : null; this.keep(); },
+  async rename(id, name) { this.data.members.find(m => m.id === id).name = name; this.keep(); }
+};
+const ok = ({ data, error }) => { if (error) throw error; return data; };
+const cloud = sb => ({
+  live: true, sb,
+  async load() {
+    const { data:{ session } } = await sb.auth.getSession();
+    if (!session) return null;
+    const [people, rows] = await Promise.all([
+      sb.from('profiles').select('id,name,role').order('name').then(ok),
+      sb.from('workouts').select('id,member_id,date,title,note,exercises,logs(entries,effort,memo,submitted,saved_at),feedback(body,saved_at)').order('date',{ascending:false}).limit(1000).then(ok)
+    ]);
+    const me = people.find(p => p.id === session.user.id);
+    if (!me) throw new Error('프로필이 없습니다.');
+    const one = v => Array.isArray(v) ? v[0] || null : v || null;
+    return { me, members: people.filter(p => p.role === 'member'), workouts: rows.map(({logs, feedback, ...w}) => ({...w, log: one(logs), feedback: one(feedback)})) };
+  },
+  async saveWorkouts(list) { ok(await sb.from('workouts').upsert(list)); },
+  async removeWorkout(id) { ok(await sb.from('workouts').delete().eq('id', id)); },
+  async saveLog(id, log) { ok(await sb.from('logs').upsert({ workout_id:id, ...log })); },
+  async saveFeedback(id, body) { ok(body ? await sb.from('feedback').upsert({ workout_id:id, body, saved_at:new Date().toISOString() }) : await sb.from('feedback').delete().eq('workout_id', id)); },
+  async rename(id, name) { ok(await sb.from('profiles').update({ name }).eq('id', id)); }
+});
+
+// ---------- 상태 ----------
+const failed = new Map(); // 저장하지 못한 회원 기록: 운동 id → 최신 내용
+let store, db = null, queue = Promise.resolve(), timer;
+const ui = { view:'home', member:null, date:today(), edit:null, drafts:{} };
+const get = id => db.workouts.find(w => w.id === id);
+const of = m => db.workouts.filter(w => w.member_id === m).sort((a,b) => a.date.localeCompare(b.date));
+const waiting = w => w.log?.submitted && (!w.feedback || Date.parse(w.log.saved_at) > Date.parse(w.feedback.saved_at));
+const last = (member, name, before) => { // 같은 운동의 직전 완료 기록
+  for (const w of of(member).reverse()) if (w.date < before) for (const e of w.exercises) if (e.name === name && w.log?.entries[e.id]?.done) return w.log.entries[e.id];
+};
+function say(text, retry) {
+  clearTimeout(timer); $('#st').textContent = text;
+  if (retry) { const b = document.createElement('button'); b.textContent = '다시 시도'; b.onclick = retry; $('#st').append(b); }
+  else timer = setTimeout(() => $('#st').textContent = '', 2200);
+}
+function save(fn, done = '저장했습니다', key) { // 순서대로 저장. key가 있으면 실패해도 보관했다가 다시 보냄
+  const run = async () => {
+    let good = true;
+    try { await fn(); failed.delete(key); } catch (e) { console.error(e); good = false; if (key) failed.set(key, fn); }
+    if (failed.size) say('기록을 저장하지 못했습니다.', () => { for (const [k, f] of [...failed]) save(f, undefined, k); });
+    else say(good ? done : '저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+    return good;
+  };
+  return queue = queue.then(run);
+}
+async function refresh() { await queue; if (failed.size) return; db = await store.load(); draw(); }
+
+// ---------- 화면 ----------
+const plates = (n, total) => { const t = Math.min(total, 6), on = total ? Math.round(n/total*t) : 0, s = `<div class="side">${Array.from({length:t},(_,i)=>`<span class="pl ${i<on?'on':''}"></span>`).join('')}</div>`; return `<div class="bar" role="img" aria-label="${total}개 중 ${n}개 완료">${s}<div class="grip"></div>${s}</div>`; };
+const head = (title, sub, extra='') => `<header><div class="w"><div class="top"><b>운동 노트</b><div class="row">${store.live
+  ? `<button data-a="pw">비밀번호 변경</button><button data-a="out">로그아웃</button>`
+  : `<button data-a="role" data-v="trainer" aria-pressed="${store.role==='trainer'}">트레이너 화면</button><button data-a="role" data-v="member" aria-pressed="${store.role==='member'}">회원 화면</button>`}</div></div><h1>${title}</h1><p>${sub}</p>${extra}</div></header>`;
+const demoNote = () => store.live ? '' : `<p class="soft">예시 회원과 기록으로 움직이는 체험판입니다. 입력한 내용은 이 기기에만 저장됩니다. <button class="txt" data-a="reset">예시 처음으로</button></p>`;
+const week = list => { const m = monday(ui.date); return `<div class="row sp"><button data-a="day" data-v="${add(ui.date,-7)}" aria-label="지난주">이전 주</button><b>${nice(m).replace(/ \(.*/,'')} ~ ${nice(add(m,6)).replace(/ \(.*/,'')}</b><button data-a="day" data-v="${add(ui.date,7)}" aria-label="다음 주">다음 주</button></div>
+<div class="days">${[...Array(7)].map((_,i) => { const d = add(m,i), ws = list.filter(w=>w.date===d), done = ws.length && ws.every(w=>w.log?.submitted);
+  return `<button data-a="day" data-v="${d}" aria-pressed="${d===ui.date}" aria-label="${nice(d)}${ws.length?(done?' 완료':' 운동 있음'):''}"><small>${d===today()?'오늘':DOW[(i+1)%7]}</small>${day(d).getDate()}<i class="${ws.length?(done?'d':'p'):''}"></i></button>`; }).join('')}</div>`; };
+const comment = w => w.feedback ? `<div class="say"><b>트레이너 코멘트</b>${esc(w.feedback.body)}</div>` : '';
+
+function memberView() {
+  const list = of(db.me.id), now = list.filter(w => w.date === ui.date);
+  const exs = now.flatMap(w => w.exercises.map(e => !!w.log?.entries[e.id]?.done)), n = exs.filter(Boolean).length;
+  const recent = list.filter(w => w.feedback && w.date !== ui.date).sort((a,b)=>b.feedback.saved_at.localeCompare(a.feedback.saved_at))[0];
+  return head(ui.date===today() ? `${esc(db.me.name)}님, 오늘 운동` : nice(ui.date), exs.length ? `<span id="cnt">${n}/${exs.length}개 완료</span>` : '예정된 운동이 없습니다', `<div id="bar">${plates(n, exs.length)}</div>`) +
+  `<main class="w">${week(list)}${now.map(w => { const l = w.log;
+    return `<section class="card" data-w="${w.id}"><div class="row sp"><h2>${esc(w.title)}</h2>${l?.submitted?'<span class="tag">보냄</span>':''}</div>${w.note?`<p>${esc(w.note)}</p>`:''}${comment(w)}
+    ${w.exercises.map(e => { const r = l?.entries[e.id] || {}, p = last(db.me.id, e.name, w.date);
+      return `<div class="ex ${r.done?'on':''}" data-e="${e.id}"><div class="do"><input type="checkbox" id="d${e.id}" data-f="done" ${r.done?'checked':''}><div><label for="d${e.id}"><h3>${esc(e.name)}</h3></label><div>목표 ${esc(amount(e))} ${link(e.video)}</div>${p?`<div class="soft">지난번 ${esc(amount(p))}</div>`:''}</div></div>
+      <div class="nums">${[['sets','세트'],['reps','횟수'],['weight','무게(kg)']].map(([f,t])=>`<label>${t}<input id="${f}${e.id}" data-f="${f}" ${f==='reps'?'':'inputmode="decimal"'} maxlength="20" value="${esc(r[f] ?? e[f])}"></label>`).join('')}</div></div>`; }).join('')}
+    <label>오늘 어땠나요?<select id="ef${w.id}" data-f="effort"><option value="">선택</option>${EFFORT.map(x=>`<option ${l?.effort===x?'selected':''}>${x}</option>`).join('')}</select></label>
+    <label>트레이너에게 남길 말<textarea id="me${w.id}" data-f="memo" maxlength="2000" placeholder="불편했던 부위나 궁금한 점">${esc(l?.memo)}</textarea></label>
+    <button class="pri" data-a="submit" data-v="${w.id}">${l?.submitted?'수정한 기록 다시 보내기':'운동 마치고 기록 보내기'}</button></section>`; }).join('') || `<div class="empty">이날은 쉬는 날입니다.${(x => x ? `<br>다음 운동은 ${nice(x.date)} ${esc(x.title)}입니다.` : '')(list.find(w=>w.date>ui.date))}</div>`}
+  ${recent ? `<section class="card"><div class="row sp"><h2>최근 받은 코멘트</h2><button class="txt" data-a="day" data-v="${recent.date}">${nice(recent.date)} 보기</button></div>${comment(recent)}</section>` : ''}${demoNote()}</main>`;
+}
+
+function homeView() {
+  const wait = db.workouts.filter(waiting).sort((a,b)=>a.date.localeCompare(b.date)), m = monday(today()), name = id => db.members.find(x=>x.id===id)?.name;
+  const wk = db.workouts.filter(w => w.date>=m && w.date<=add(m,6)), n = wk.filter(w=>w.log?.submitted).length;
+  return head(wait.length ? `코멘트 기다리는 기록 ${wait.length}개` : '모든 기록을 확인했습니다', `이번 주 운동 ${wk.length}개 중 ${n}개 완료`, plates(n, wk.length)) +
+  `<main class="w">${wait.length?`<section class="card"><h2>확인할 기록</h2>${wait.map(w=>`<button class="mem" data-a="open" data-m="${w.member_id}" data-v="${w.date}"><b>${esc(name(w.member_id))}</b><span class="tag hot">코멘트 쓰기</span><span class="soft">${nice(w.date)} ${esc(w.title)}${w.log.effort===EFFORT[3]?' · 통증 있음':''}</span></button>`).join('')}</section>`:''}
+  <h2>회원</h2>${db.members.map(p => { const x = wk.filter(w=>w.member_id===p.id); return `<button class="mem" data-a="open" data-m="${p.id}" data-v="${today()}"><b>${esc(p.name)}</b><span class="tag">${x.length?`이번 주 ${x.filter(w=>w.log?.submitted).length}/${x.length}`:'프로그램 없음'}</span></button>`; }).join('') || '<div class="empty">아직 회원이 없습니다. Supabase에서 회원 계정을 만들면 여기에 나타납니다.</div>'}
+  ${store.live?'<button data-a="export">전체 기록 내려받기 (백업)</button>':''}${demoNote()}</main>`;
+}
+
+function detailView() {
+  const p = db.members.find(x=>x.id===ui.member), list = of(p.id), now = list.filter(w=>w.date===ui.date), m = monday(ui.date), wk = list.filter(w=>w.date>=m&&w.date<=add(m,6)), n = wk.filter(w=>w.log?.submitted).length;
+  return head(esc(p.name), `이 주 운동 ${wk.length}개 중 ${n}개 완료`, plates(n, wk.length)) +
+  `<main class="w"><div class="row sp"><button data-a="home">회원 목록</button><button class="txt" data-a="rename">이름 바꾸기</button></div>${week(list)}
+  <div class="row"><button class="pri" data-a="new">${nice(ui.date)}에 추가</button><button data-a="copyweek">지난주 프로그램 복사</button></div>
+  ${now.map(w => { const l = w.log; return `<section class="card"><div class="row sp"><h2>${esc(w.title)}</h2><span class="tag ${waiting(w)?'hot':''}">${l?.submitted?(waiting(w)?'코멘트 대기':'확인 완료'):l?'진행 중':'아직 안 함'}</span></div>${w.note?`<p>${esc(w.note)}</p>`:''}
+    <div class="cmp"><span class="h">운동</span><span class="h">목표</span><span class="h">실제</span>${w.exercises.map(e => { const r = l?.entries[e.id]; return `<b>${esc(e.name)}</b><span>${esc(amount(e))}</span>${r?.done?`<span class="${amount(r)!==amount(e)?'diff':''}">${esc(amount(r))}</span>`:`<span class="${l?.submitted?'miss':'soft'}">${l?.submitted?'못 함':'기록 전'}</span>`}`; }).join('')}</div>
+    ${l?.effort||l?.memo?`<div class="say"><b>회원 메모${l.effort?` · ${esc(l.effort)}`:''}</b>${esc(l.memo)}</div>`:''}
+    ${l?.submitted||w.feedback?`<label>코멘트<textarea id="fb${w.id}" data-fb="${w.id}" maxlength="4000" placeholder="잘한 점과 다음에 바꿀 점">${esc(ui.drafts[w.id] ?? w.feedback?.body)}</textarea></label><button class="pri" data-a="feedback" data-v="${w.id}">코멘트 저장</button>`:''}
+    <div class="row"><button data-a="edit" data-v="${w.id}">수정</button><button data-a="dup" data-v="${w.id}">복사해서 새로 만들기</button><button class="txt del" data-a="del" data-v="${w.id}">삭제</button></div></section>`; }).join('') || `<div class="empty">${nice(ui.date)}에는 프로그램이 없습니다.</div>`}${demoNote()}</main>`;
+}
+
+function editView() {
+  const w = ui.edit, names = [...new Set(db.workouts.flatMap(x=>x.exercises.map(e=>e.name)))].sort();
+  return head(ui.fresh?'새 프로그램':'프로그램 수정', `${esc(db.members.find(m=>m.id===w.member_id).name)}님에게 보일 내용입니다`) +
+  `<main class="w"><form id="ed" class="card"><label>날짜<input type="date" id="edate" data-k="date" value="${w.date}" required></label><label>제목<input id="etitle" data-k="title" maxlength="80" value="${esc(w.title)}" placeholder="예: 하체와 코어" required></label><label>전체 메모<textarea id="enote" data-k="note" placeholder="오늘 신경 쓸 점">${esc(w.note)}</textarea></label>
+  <datalist id="names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  ${w.exercises.map((e,i)=>`<div class="ex" data-i="${i}"><label>운동 ${i+1}<input id="n${e.id}" data-k="name" list="names" maxlength="60" value="${esc(e.name)}" required></label><div class="nums"><label>세트<input id="s${e.id}" data-k="sets" inputmode="numeric" maxlength="20" value="${esc(e.sets)}"></label><label>횟수·시간<input id="r${e.id}" data-k="reps" maxlength="20" value="${esc(e.reps)}"></label><label>무게(kg)<input id="k${e.id}" data-k="weight" inputmode="decimal" maxlength="20" value="${esc(e.weight)}"></label></div><label>영상 링크 (선택)<input id="v${e.id}" data-k="video" type="url" value="${esc(e.video)}" placeholder="https://"></label><div class="row"><button type="button" data-a="up" data-v="${i}" ${i?'':'disabled'}>위로</button><button type="button" class="txt del" data-a="rm" data-v="${i}" ${w.exercises.length>1?'':'disabled'}>빼기</button></div></div>`).join('')}
+  <button type="button" data-a="addex">운동 추가</button><div class="row"><button class="pri">저장</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
+}
+
+const loginView = () => `<header><div class="w"><h1>운동 노트</h1><p>트레이너에게 받은 계정으로 로그인하세요</p>${plates(3,4)}</div></header><main class="w"><form id="login" class="card"><label>이메일<input id="email" type="email" autocomplete="username" required></label><label>비밀번호<input id="pass" type="password" autocomplete="current-password" required></label><button class="pri">로그인</button></form></main>`;
+const askView = a => head(a.title, a.sub) + `<main class="w"><form id="ask" class="card"><label>${a.label}<input id="askv" type="${a.type}" value="${esc(a.value||'')}" minlength="${a.min}" maxlength="${a.max||72}" ${a.type==='password'?'autocomplete="new-password"':''} required></label><div class="row"><button class="pri">저장</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
+
+function draw(top) {
+  if (ui.member && db && !db.members.some(m=>m.id===ui.member)) { ui.member = null; ui.view = 'home'; }
+  $('#app').innerHTML = !db ? loginView() : ui.view==='ask' ? askView(ui.ask) : db.me.role==='member' ? memberView() : ui.view==='edit' ? editView() : ui.view==='detail' ? detailView() : homeView();
+  if (top) scrollTo(0,0);
+}
+const go = (view, top=true) => { ui.view = view; draw(top); };
+const blank = () => ({ id:uid(), name:'', sets:'3', reps:'10', weight:'', video:'' });
+const strip = ({id,member_id,date,title,note,exercises}) => ({id,member_id,date,title,note,exercises});
+const clone = (w, date) => ({...strip(copy(w)), id:uid(), date, exercises:w.exercises.map(e=>({...e,id:uid()}))});
+const openEdit = (w, fresh) => { ui.edit = w; ui.fresh = fresh; go('edit'); };
+
+// ---------- 회원 기록 ----------
+function putLog(w, patch) {
+  w.log = {...(w.log || { entries:{}, effort:'', memo:'', submitted:false }), ...patch, saved_at:new Date().toISOString() };
+  const snap = copy(w.log); return save(() => store.saveLog(w.id, snap), patch.submitted ? '트레이너에게 보냈습니다' : undefined, w.id);
+}
+function readCard(card, w) {
+  const entries = {...(w.log?.entries || {})};
+  for (const r of card.querySelectorAll('[data-e]')) { const v = f => r.querySelector(`[data-f=${f}]`); entries[r.dataset.e] = { done:v('done').checked, sets:v('sets').value.trim(), reps:v('reps').value.trim(), weight:v('weight').value.trim() }; }
+  return { entries, effort:card.querySelector('[data-f=effort]').value, memo:card.querySelector('[data-f=memo]').value.trim() };
+}
+
+// ---------- 동작 ----------
+const act = {
+  async role(v) { await queue; store.role = v; Object.assign(ui, { view:'home', member:null, date:today() }); db = await store.load(); draw(true); },
+  async reset() { await queue; store.data = sample(); store.keep(); Object.assign(ui, { view:'home', member:null, date:today(), drafts:{} }); db = await store.load(); draw(true); say('예시를 처음 상태로 되돌렸습니다'); },
+  day(v) { ui.date = v; draw(); },
+  home() { go('home'); },
+  open(v, b) { ui.member = b.dataset.m; ui.date = v; go('detail'); },
+  new() { openEdit({ id:uid(), member_id:ui.member, date:ui.date, title:'', note:'', exercises:[blank()] }, true); },
+  edit(v) { openEdit(strip(copy(get(v))), false); },
+  dup(v) { const w = get(v); openEdit(clone(w, add(w.date, 7)), true); },
+  async del(v, b) {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = get(v).log ? '기록까지 지워집니다. 한 번 더 누르면 삭제' : '한 번 더 누르면 삭제'; return; }
+    b.disabled = true; if (await save(() => store.removeWorkout(v), '삭제했습니다')) { db.workouts = db.workouts.filter(w=>w.id!==v); draw(); } else b.disabled = false;
+  },
+  async copyweek(_, b) {
+    const m = monday(ui.date), all = of(ui.member), src = all.filter(w=>w.date>=add(m,-7)&&w.date<m);
+    const list = src.map(w=>clone(w, add(w.date,7))).filter(n=>!all.some(w=>w.date===n.date&&w.title===n.title));
+    if (!list.length) return say(src.length ? '이미 모두 복사되어 있습니다' : '지난주 프로그램이 없습니다');
+    b.disabled = true; if (await save(() => store.saveWorkouts(list), `${list.length}개를 복사했습니다`)) { db.workouts.push(...list.map(w=>({...w,log:null,feedback:null}))); draw(); } else b.disabled = false;
+  },
+  async submit(v, b) { const w = get(v); b.disabled = true; if (await putLog(w, {...readCard(b.closest('[data-w]'), w), submitted:true })) draw(); else b.disabled = false; },
+  async feedback(v, b) {
+    const w = get(v), body = $('#fb'+v).value.trim(); b.disabled = true;
+    if (await save(() => store.saveFeedback(v, body), body ? '코멘트를 저장했습니다' : '코멘트를 지웠습니다')) { w.feedback = body ? { body, saved_at:new Date().toISOString() } : null; delete ui.drafts[v]; draw(); } else b.disabled = false;
+  },
+  addex() { ui.edit.exercises.push(blank()); draw(); $('.ex:last-of-type [data-k=name]')?.focus(); },
+  rm(v) { ui.edit.exercises.splice(+v, 1); draw(); },
+  up(v) { const x = ui.edit.exercises; [x[v-1], x[v]] = [x[v], x[v-1]]; draw(); },
+  cancel() { ui.edit = null; go(ui.member ? 'detail' : 'home'); },
+  rename() { const p = db.members.find(m=>m.id===ui.member); ui.ask = { title:'이름 바꾸기', sub:'회원 화면에도 이 이름이 보입니다', label:'이름', type:'text', value:p.name, min:1, max:40, async run(v) { if (await save(() => store.rename(p.id, v), '이름을 바꿨습니다')) { p.name = v; return true; } } }; go('ask'); },
+  pw() { ui.ask = { title:'비밀번호 변경', sub:'8자 이상으로 정해 주세요', label:'새 비밀번호', type:'password', min:8, async run(v) { const { error } = await store.sb.auth.updateUser({ password:v }); say(error ? '바꾸지 못했습니다. 다른 비밀번호로 해보거나 다시 로그인해 주세요.' : '비밀번호를 바꿨습니다'); return !error; } }; go('ask'); },
+  async out() { await queue; await store.sb.auth.signOut({ scope:'local' }); db = null; Object.assign(ui, { view:'home', member:null, edit:null, drafts:{}, date:today() }); draw(true); },
+  export() { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify({ saved:today(), members:db.members, workouts:db.workouts }, null, 1)], { type:'application/json' })); a.href = u; a.download = `운동노트-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](b.dataset.v, b); });
+document.addEventListener('input', e => {
+  const t = e.target, k = t.dataset.k;
+  if (t.dataset.fb) ui.drafts[t.dataset.fb] = t.value;
+  if (k) { const i = t.closest('[data-i]')?.dataset.i; (i === undefined ? ui.edit : ui.edit.exercises[i])[k] = t.value; }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.k === 'name') { // 전에 쓴 운동이면 최근 처방을 자동으로 채움
+    const x = ui.edit.exercises[t.closest('[data-i]').dataset.i], p = of(ui.edit.member_id).reverse().flatMap(w=>w.exercises).find(q=>q.name===x.name && q.id!==x.id);
+    if (p && x.sets==='3' && x.reps==='10' && !x.weight && !x.video) { Object.assign(x, { sets:p.sets, reps:p.reps, weight:p.weight, video:p.video }); for (const f of ['sets','reps','weight','video']) t.closest('[data-i]').querySelector(`[data-k=${f}]`).value = x[f]; }
+  }
+  const card = t.dataset.f && t.closest('[data-w]'); if (!card) return;
+  putLog(get(card.dataset.w), readCard(card, get(card.dataset.w)));
+  if (t.dataset.f === 'done') { t.closest('.ex').classList.toggle('on', t.checked); const c = [...document.querySelectorAll('[data-f=done]')], n = c.filter(x=>x.checked).length; $('#cnt').textContent = `${n}/${c.length}개 완료`; $('#bar').innerHTML = plates(n, c.length); }
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault(); const b = e.target.querySelector('.pri'); b.disabled = true;
+  try {
+    if (e.target.id === 'login') {
+      const { error } = await store.sb.auth.signInWithPassword({ email:$('#email').value.trim(), password:$('#pass').value });
+      if (error) return say(error.status === 400 ? '이메일 또는 비밀번호가 맞지 않습니다' : '로그인하지 못했습니다. 잠시 후 다시 시도해 주세요');
+      ui.date = today(); await refresh();
+    } else if (e.target.id === 'ask') {
+      const v = $('#askv').value.trim(); if (v && await ui.ask.run(v)) go(ui.member ? 'detail' : 'home');
+    } else if (e.target.id === 'ed') {
+      const w = copy(ui.edit); w.title = w.title.trim(); w.exercises.forEach(x => x.name = x.name.trim());
+      if (!w.title || w.exercises.some(x=>!x.name)) return say('제목과 운동 이름을 입력해 주세요');
+      if (await save(() => store.saveWorkouts([w]), '프로그램을 저장했습니다')) { const o = get(w.id); if (o) Object.assign(o, w); else db.workouts.push({...w, log:null, feedback:null}); ui.date = w.date; ui.edit = null; go('detail'); }
+    }
+  } catch (x) { console.error(x); say('연결하지 못했습니다. 잠시 후 다시 시도해 주세요'); }
+  finally { b.disabled = false; }
+});
+// 앱으로 돌아오면 새 기록·코멘트를 불러옴 (입력 중이면 건드리지 않음)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible' && store?.live && db && !['edit','ask'].includes(ui.view) && !document.activeElement?.matches('input,textarea,select')) refresh().catch(()=>{}); });
+
+(async () => {
+  const c = window.TRAINING_CONFIG || {};
+  if (c.url && c.key) {
+    await new Promise((y, n) => { const s = document.createElement('script'); s.src = 'vendor/supabase.js'; s.onload = y; s.onerror = n; document.head.append(s); });
+    store = cloud(supabase.createClient(c.url, c.key));
+  } else store = demo;
+  await refresh();
+})().catch(e => { console.error(e); $('#app').querySelector('p').textContent = '연결하지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'; });
+}
+</script>
+</body>
+</html>
