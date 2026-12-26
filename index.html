@@ -67,6 +67,7 @@ a{color:inherit;text-underline-offset:4px}
 #sync{font-size:14px;color:#b9bbc2;white-space:nowrap}#sync.bad{color:#fff;font-weight:700;white-space:normal}#sync button{background:#fff;color:#17181b;border:0;min-height:44px;padding:4px 12px;margin-left:8px;font-size:14px}
 .note{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--fill);border-radius:10px;padding:6px 8px 6px 16px;font-size:15px;font-weight:600}.note button{white-space:nowrap}
 header:has(+.stick){padding-bottom:4px}.stick+main{padding-top:16px;gap:18px}
+.setr{display:grid;grid-template-columns:52px 1fr 1fr;gap:8px;align-items:end;padding-bottom:8px}.setr b{line-height:46px;font-weight:650}.do .n .st{display:inline-block;width:42px;margin:0;font-size:.62em}
 </style>
 </head>
 <body>
@@ -88,8 +89,16 @@ const monday = s => add(s, -((day(s).getDay()+6)%7));
 const DOW = '일월화수목금토';
 const nice = s => { const d = day(s); return `${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`; };
 const num = v => /^\d+(\.\d+)?$/.test(String(v).trim());
-const amount = x => [x.sets && `${x.sets}${num(x.sets)?'세트':''}`, x.reps && `${x.reps}${num(x.reps)?'회':''}`, x.weight ? `${x.weight}${num(x.weight)?'kg':''}` : ''].filter(Boolean).join(' × ') || '자유롭게';
-const big = x => [[x.sets,'세트'],[x.reps,'회'],[x.weight,'kg']].filter(([v])=>v).map(([v,u])=>num(v)?`<span class="u">${esc(v)}<em>${u}</em></span>`:`<span>${esc(v)}</span>`).join(' ') || '자유롭게';
+// 세트마다 다르면 x.rows = [{reps, weight}, …]. 화면에는 "3세트 10회 40/45/50kg"처럼 줄여서 보여줌
+const same = a => a.every(v => v === a[0]) ? a[0] : a.map(v => v || '-').join('/');
+const flat = x => x.rows?.length ? { sets:String(x.rows.length), reps:same(x.rows.map(q => q.reps)), weight:same(x.rows.map(q => q.weight)) } : x;
+const expand = x => x.rows?.length ? copy(x.rows) : Array.from({ length:Math.min(Math.max(parseInt(x.sets) || 1, 1), 12) }, () => ({ reps:x.reps, weight:x.weight }));
+const unit = (v, u) => String(v).split('/').every(q => q === '-' || num(q)) ? u : '';
+const parts = x => { const f = flat(x); return [[f.sets,'세트'],[f.reps,'회'],[f.weight,'kg']].filter(([v]) => v); };
+const amount = x => parts(x).map(([v,u]) => v + unit(v,u)).join(' × ') || '자유롭게';
+const big = x => parts(x).map(([v,u]) => `<span class="${String(v).length < 9 ? 'u' : ''}">${esc(v)}<em>${unit(v,u)}</em></span>`).join(' ') || '자유롭게';
+const lines = x => x.rows?.length && amount({ rows:x.rows }).includes('/') ? x.rows.map((q,i) => `<div><em class="st">${i+1}세트</em> ${big({ reps:q.reps, weight:q.weight })}</div>`).join('') : big(x);
+const setRows = (rows, attr) => rows.map((q,i) => `<div class="setr"><b>${i+1}세트</b><label>횟수·시간<input ${attr}="rr" data-s="${i}" aria-label="${i+1}세트 횟수" maxlength="20" value="${esc(q.reps)}"></label><label>무게(kg)<input ${attr}="rw" data-s="${i}" aria-label="${i+1}세트 무게" inputmode="decimal" maxlength="20" value="${esc(q.weight)}"></label></div>`).join('');
 const link = u => /^https?:\/\//i.test(u||'') ? `<a href="${esc(u)}" target="_blank" rel="noopener">자세 영상</a>` : '';
 const EFFORT = ['가벼웠어요','적당했어요','힘들었어요','통증이 있었어요'];
 
@@ -114,7 +123,7 @@ function sample() {
     ws.push(x);
   }
   // 어느 요일에 열어도 오늘 운동이 보이도록
-  if (!ws.some(w => w.member_id==='a' && w.date===t)) ws.push({id:uid(),member_id:'a',date:t,title:'오늘의 전신 운동',note:'무게보다 호흡에 집중해 주세요.',exercises:[ex('고블릿 스쿼트',3,12,14),ex('랫풀다운',3,12,25),ex('플랭크',3,'40초')],log:null,feedback:null});
+  if (!ws.some(w => w.member_id==='a' && w.date===t)) ws.push({id:uid(),member_id:'a',date:t,title:'오늘의 전신 운동',note:'무게보다 호흡에 집중해 주세요.',exercises:[{...ex('고블릿 스쿼트',3,12,'10/12/14'),rows:[{reps:'12',weight:'10'},{reps:'12',weight:'12'},{reps:'10',weight:'14'}]},ex('랫풀다운',3,12,25),ex('플랭크',3,'40초')],log:null,feedback:null});
   return { members: people, workouts: ws };
 }
 const demo = {
@@ -166,7 +175,7 @@ const cloud = sb => ({
 // ---------- 상태 ----------
 let store, db = null, queue = Promise.resolve(), timer, seq = 0; // seq: 입력·저장이 있을 때마다 증가
 const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
-const ui = { view:'home', member:null, date:today(), edit:null, drafts:{}, dirty:false };
+const ui = { view:'home', member:null, date:today(), edit:null, drafts:{}, dirty:false, per:new Set() };
 let seenDay = today();
 const get = id => db.workouts.find(w => w.id === id);
 const of = m => db.workouts.filter(w => w.member_id === m).sort((a,b) => a.date.localeCompare(b.date));
@@ -285,9 +294,10 @@ function memberView() {
   <main class="w">${top}${days(list)}${now.map(w => { const l = w.log, out = !!box[w.id]?.submitted;
     return `<section class="card" data-w="${w.id}">${now.length>1||l?.submitted?`<div class="row sp"><h2>${esc(w.title)}</h2>${l?.submitted?`<span class="tag">${out?'전달 전':'보냄'}</span>`:''}</div>`:''}${comment(w)}${w.note?`<p>${esc(w.note)}</p>`:''}
     <div class="list">${w.exercises.map(e => { const r = l?.entries[e.id] || {}, p = last(db.me.id, e.name, w.date);
-      const now = { sets:r.sets ?? e.sets, reps:r.reps ?? e.reps, weight:r.weight ?? e.weight }, changed = amount(now) !== amount(e);
-      return `<div class="ex" data-e="${e.id}"><div class="do"><div><label for="d${e.id}"><h3>${esc(e.name)}</h3></label><div class="n">${big(e)}</div>${p||e.video?`<div class="soft">${p?`지난번 ${esc(amount(p))}`:''} ${link(e.video)}</div>`:''}</div><input type="checkbox" id="d${e.id}" data-f="done" ${r.done?'checked':''}></div>
-      <details ${changed?'open':''}><summary><u>다르게 했어요</u></summary><div class="nums">${[['sets','세트'],['reps','횟수·시간'],['weight','무게(kg)']].map(([f,t])=>`<label>${t}<input id="${f}${e.id}" data-f="${f}" ${f==='reps'?'':'inputmode="decimal"'} maxlength="20" value="${esc(now[f])}"></label>`).join('')}</div></details></div>`; }).join('')}</div>
+      const now = r.sets === undefined ? e : r, per = !!now.rows?.length || ui.per.has(e.id), changed = amount(now) !== amount(e);
+      return `<div class="ex" data-e="${e.id}"><div class="do"><div><label for="d${e.id}"><h3>${esc(e.name)}</h3></label><div class="n">${lines(e)}</div>${p||e.video?`<div class="soft">${p?`지난번 ${esc(amount(p))}`:''} ${link(e.video)}</div>`:''}</div><input type="checkbox" id="d${e.id}" data-f="done" ${r.done?'checked':''}></div>
+      <details ${changed||ui.per.has(e.id)?'open':''}><summary><u>다르게 했어요</u></summary>${per ? setRows(expand(now), 'data-f') + `<div class="row"><button data-a="setadd" data-v="${e.id}">세트 추가</button><button class="txt" data-a="setcut" data-v="${e.id}">마지막 세트 빼기</button></div>`
+        : `<div class="nums">${[['sets','세트'],['reps','횟수·시간'],['weight','무게(kg)']].map(([f,t])=>`<label>${t}<input id="${f}${e.id}" data-f="${f}" ${f==='reps'?'':'inputmode="decimal"'} maxlength="20" value="${esc(now[f])}"></label>`).join('')}</div><button class="txt" data-a="per" data-v="${e.id}">세트마다 다르게 적기</button>`}</details></div>`; }).join('')}</div>
     <label>오늘 어땠나요?<select id="ef${w.id}" data-f="effort"><option value="">선택</option>${EFFORT.map(x=>`<option ${l?.effort===x?'selected':''}>${x}</option>`).join('')}</select></label>
     <label>트레이너에게 남길 말<textarea id="me${w.id}" data-f="memo" maxlength="2000" placeholder="불편했던 부위나 궁금한 점">${esc(l?.memo)}</textarea></label>
     <div class="end">${sendBox(w)}</div></section>`; }).join('') || `<div class="empty">이날은 쉬는 날입니다.${(x => x ? `<br>다음 운동은 ${nice(x.date)} ${esc(x.title)}입니다.` : '')(list.find(w=>w.date>ui.date))}</div>`}
@@ -322,7 +332,8 @@ function editView() {
   return head(ui.fresh?'새 프로그램':'프로그램 수정', `${esc(db.members.find(m=>m.id===w.member_id).name)}님에게 보일 내용입니다`) +
   `<main class="w">${get(w.id)?.log?'<div class="note"><span>이미 회원 기록이 있습니다. 고치면 지난 목표도 바뀝니다. 다음 운동을 준비한다면 취소하고 "복사해서 새로 만들기"를 쓰세요.</span></div>':''}<form id="ed" class="card box"><label>날짜<input type="date" id="edate" data-k="date" value="${w.date}" required></label><label>제목<input id="etitle" data-k="title" maxlength="80" value="${esc(w.title)}" placeholder="예: 하체와 코어" required></label><label>전체 메모<textarea id="enote" data-k="note" placeholder="오늘 신경 쓸 점">${esc(w.note)}</textarea></label>
   <datalist id="names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
-  ${w.exercises.map((e,i)=>`<div class="ex" data-i="${i}"><label>운동 ${i+1}<input id="n${e.id}" data-k="name" list="names" maxlength="60" value="${esc(e.name)}" required></label><div class="nums"><label>세트<input id="s${e.id}" data-k="sets" inputmode="numeric" maxlength="20" value="${esc(e.sets)}"></label><label>횟수·시간<input id="r${e.id}" data-k="reps" maxlength="20" value="${esc(e.reps)}"></label><label>무게(kg)<input id="k${e.id}" data-k="weight" inputmode="decimal" maxlength="20" value="${esc(e.weight)}"></label></div>${(p => p ? `<p class="soft">지난 실제 ${esc(amount(p))}</p>` : '')(last(w.member_id, e.name, w.date))}<label>영상 링크 (선택)<input id="v${e.id}" data-k="video" type="url" value="${esc(e.video)}" placeholder="https://"></label><div class="row"><button type="button" data-a="up" data-v="${i}" ${i?'':'disabled'}>위로</button><button type="button" class="txt del" data-a="rm" data-v="${i}" ${w.exercises.length>1?'':'disabled'}>빼기</button></div></div>`).join('')}
+  ${w.exercises.map((e,i)=>`<div class="ex" data-i="${i}"><label>운동 ${i+1}<input id="n${e.id}" data-k="name" list="names" maxlength="60" value="${esc(e.name)}" required></label>${e.rows ? setRows(e.rows, 'data-k') + `<div class="row"><button type="button" data-a="radd" data-v="${i}">세트 추가</button><button type="button" class="txt" data-a="rcut" data-v="${i}">마지막 세트 빼기</button><button type="button" class="txt" data-a="rsame" data-v="${i}">모두 같게</button></div>`
+    : `<div class="nums"><label>세트<input id="s${e.id}" data-k="sets" inputmode="numeric" maxlength="20" value="${esc(e.sets)}"></label><label>횟수·시간<input id="r${e.id}" data-k="reps" maxlength="20" value="${esc(e.reps)}"></label><label>무게(kg)<input id="k${e.id}" data-k="weight" inputmode="decimal" maxlength="20" value="${esc(e.weight)}"></label></div><button type="button" class="txt" data-a="rper" data-v="${i}">세트마다 다르게</button>`}${(p => p ? `<p class="soft">지난 실제 ${esc(amount(p))}</p>` : '')(last(w.member_id, e.name, w.date))}<label>영상 링크 (선택)<input id="v${e.id}" data-k="video" type="url" value="${esc(e.video)}" placeholder="https://"></label><div class="row"><button type="button" data-a="up" data-v="${i}" ${i?'':'disabled'}>위로</button><button type="button" class="txt del" data-a="rm" data-v="${i}" ${w.exercises.length>1?'':'disabled'}>빼기</button></div></div>`).join('')}
   <button type="button" data-a="addex">운동 추가</button><div class="row"><button class="pri">저장</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
 }
 
@@ -338,7 +349,7 @@ function draw(top) {
 const go = (view, top=true) => { ui.view = view; draw(top); };
 const blank = () => ({ id:uid(), name:'', sets:'3', reps:'10', weight:'', video:'' });
 const strip = ({id,member_id,date,title,note,exercises}) => ({id,member_id,date,title,note,exercises});
-const clone = (w, date) => ({...strip(copy(w)), id:uid(), date, exercises:w.exercises.map(e=>({...e,id:uid()}))});
+const clone = (w, date) => ({...strip(copy(w)), id:uid(), date, exercises:w.exercises.map(e=>({...copy(e),id:uid()}))});
 const keepDraft = () => { ui.dirty = true; ls.set('training-draft', { w:ui.edit, fresh:ui.fresh }); };
 const openEdit = (w, fresh, dirty = false) => { ui.edit = w; ui.fresh = fresh; ui.dirty = dirty; go('edit'); };
 
@@ -366,6 +377,10 @@ const act = {
     if (!list.length) return say(src.length ? '이미 모두 복사되어 있습니다' : '지난주 프로그램이 없습니다');
     b.disabled = true; if (await save(() => store.saveWorkouts(list), `${list.length}개를 복사했습니다`)) { db.workouts.push(...list.map(w=>({...w,log:null,feedback:null}))); ui.date = list.map(w=>w.date).sort()[0]; draw(); } else b.disabled = false;
   },
+  per(v) { ui.per.add(v); draw(); },
+  setadd(v) { act.setn(v, rows => rows.push({ ...rows[rows.length-1] })); },
+  setcut(v) { act.setn(v, rows => rows.length > 1 && rows.pop()); },
+  setn(id, f) { const w = db.workouts.find(x => x.exercises.some(e => e.id === id)), e = w.exercises.find(x => x.id === id), q = w.log?.entries[id], x = { done:!!q?.done, rows:expand(q?.sets === undefined ? e : q) }; f(x.rows); ui.per.add(id); putSets(w, e, x, 900); draw(); },
   submit(v, b) {
     const w = get(v); if (!doneOf(w) && !sure(b, '체크한 운동이 없습니다. 그래도 보낼까요?')) return;
     put(w, { submitted:true, saved_at:new Date().toISOString() }); draw();
@@ -374,6 +389,10 @@ const act = {
     const w = get(v), body = $('#fb'+v).value.trim(); b.disabled = true;
     if (await save(() => store.saveFeedback(v, body), body ? '코멘트를 저장했습니다' : '코멘트를 지웠습니다')) { w.feedback = body ? { body, saved_at:new Date().toISOString() } : null; delete ui.drafts[v]; ls.set('training-fb:' + boxOf, ui.drafts); draw(); } else b.disabled = false;
   },
+  rper(v) { const x = ui.edit.exercises[v]; x.rows = expand(x); keepDraft(); draw(); },
+  rsame(v) { const x = ui.edit.exercises[v]; Object.assign(x, { sets:String(x.rows.length), ...x.rows[0] }); delete x.rows; keepDraft(); draw(); },
+  radd(v) { const q = ui.edit.exercises[v].rows; q.push({ ...q[q.length-1] }); keepDraft(); draw(); },
+  rcut(v) { const q = ui.edit.exercises[v].rows; if (q.length > 1) q.pop(); keepDraft(); draw(); },
   addex() { ui.edit.exercises.push(blank()); keepDraft(); draw(); [...document.querySelectorAll('[data-k=name]')].pop().focus(); },
   rm(v, b) { if (ui.edit.exercises[v].name && !sure(b, '한 번 더 누르면 뺌')) return; ui.edit.exercises.splice(+v, 1); keepDraft(); draw(); },
   up(v) { const x = ui.edit.exercises; [x[v-1], x[v]] = [x[v], x[v-1]]; keepDraft(); draw(); },
@@ -390,22 +409,23 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 document.addEventListener('input', e => {
   const t = e.target, k = t.dataset.k;
   if (t.dataset.fb) { ui.drafts[t.dataset.fb] = t.value; ls.set('training-fb:' + boxOf, ui.drafts); }
-  if (k) { const i = t.closest('[data-i]')?.dataset.i; (i === undefined ? ui.edit : ui.edit.exercises[i])[k] = t.value; keepDraft(); }
+  if (k) { const i = t.closest('[data-i]')?.dataset.i; if (t.dataset.s) ui.edit.exercises[i].rows[t.dataset.s][k === 'rr' ? 'reps' : 'weight'] = t.value; else (i === undefined ? ui.edit : ui.edit.exercises[i])[k] = t.value; keepDraft(); }
   if (t.dataset.f) record(t);
 });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.k === 'name') { // 전에 쓴 운동이면 최근 처방을 자동으로 채움
     const x = ui.edit.exercises[t.closest('[data-i]').dataset.i], p = of(ui.edit.member_id).reverse().flatMap(w=>w.exercises).find(q=>q.name===x.name && q.id!==x.id);
-    if (p && x.sets==='3' && x.reps==='10' && !x.weight && !x.video) { Object.assign(x, { sets:p.sets, reps:p.reps, weight:p.weight, video:p.video }); for (const f of ['sets','reps','weight','video']) t.closest('[data-i]').querySelector(`[data-k=${f}]`).value = x[f]; }
+    if (p && !x.rows && x.sets==='3' && x.reps==='10' && !x.weight && !x.video) { Object.assign(x, { sets:p.sets, reps:p.reps, weight:p.weight, video:p.video }); if (p.rows) { x.rows = copy(p.rows); keepDraft(); draw(); return; } for (const f of ['sets','reps','weight','video']) t.closest('[data-i]').querySelector(`[data-k=${f}]`).value = x[f]; }
   }
 });
+const putSets = (w, e, x, wait) => { if (x.rows) Object.assign(x, flat(x)); put(w, { entries:{ [e.id]: x.done || amount(x) !== amount(e) ? x : null } }, wait); };
 function record(t) { // 건드린 항목만 저장: 완료했거나 목표와 다르게 고친 운동
   const card = t.closest('[data-w]'), w = get(card.dataset.w), row = t.closest('[data-e]'), f = t.dataset.f, had = !!w.log?.entries._e;
   if (row) {
-    const e = w.exercises.find(x => x.id === row.dataset.e), v = k => row.querySelector(`[data-f=${k}]`);
-    const x = { done:v('done').checked, sets:v('sets').value.trim(), reps:v('reps').value.trim(), weight:v('weight').value.trim() };
-    put(w, { entries:{ [e.id]: x.done || ['sets','reps','weight'].some(k => x[k] !== String(e[k] ?? '')) ? x : null } }, f === 'done' ? 0 : 900);
+    const e = w.exercises.find(x => x.id === row.dataset.e), done = row.querySelector('[data-f=done]').checked, v = k => [...row.querySelectorAll(`[data-f=${k}]`)].map(q => q.value.trim());
+    const reps = v('rr'), kg = v('rw');
+    putSets(w, e, reps.length ? { done, rows:reps.map((q,i) => ({ reps:q, weight:kg[i] })) } : { done, sets:v('sets')[0], reps:v('reps')[0], weight:v('weight')[0] }, f === 'done' ? 0 : 900);
   } else put(w, { [f]: t.value }, f === 'memo' ? 900 : 0);
   if (w.log.submitted && !had) card.querySelector('.end').innerHTML = sendBox(w);
   if (f === 'done') { const c = [...document.querySelectorAll('[data-f=done]')].map(x => x.checked), n = c.filter(Boolean).length; $('#cnt').outerHTML = count(n, c.length); $('#segs').innerHTML = segs(c); $('#bar').innerHTML = plates(n, c.length, t.checked ? n-1 : n); }
@@ -420,7 +440,7 @@ document.addEventListener('submit', async e => {
     } else if (e.target.id === 'ask') {
       const v = $('#askv').value.trim(); if (v && await ui.ask.run(v)) go(ui.member ? 'detail' : 'home');
     } else if (e.target.id === 'ed') {
-      const w = copy(ui.edit); w.title = w.title.trim(); w.exercises.forEach(x => x.name = x.name.trim());
+      const w = copy(ui.edit); w.title = w.title.trim(); w.exercises.forEach(x => { x.name = x.name.trim(); if (x.rows) Object.assign(x, flat(x)); });
       if (!w.title || w.exercises.some(x=>!x.name)) return say('제목과 운동 이름을 입력해 주세요');
       if (await save(() => store.saveWorkouts([w]), '프로그램을 저장했습니다')) { const o = get(w.id); if (o) Object.assign(o, w); else db.workouts.push({...w, log:null, feedback:null}); ui.date = w.date; ui.edit = null; ui.dirty = false; ls.set('training-draft'); go('detail'); }
     }
