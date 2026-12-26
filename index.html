@@ -136,7 +136,7 @@ const flat = x => x.rows?.length ? { sets:String(x.rows.length), reps:same(x.row
 const setCount = x => x.rows?.length || Math.min(Math.max(parseInt(x.sets) || 1, 1), 12);
 const ticks = (q, n) => Array.from({ length:n }, (_,i) => !!(q?.done || q?.ticks?.[i]));
 const pack = (x, t) => { delete x.ticks; x.done = t.every(Boolean); if (!x.done && t.some(Boolean)) x.ticks = t; return x; };
-const did = q => !q?.ticks ? q : q.rows ? { unit:q.unit, base:q.base, rows:q.rows.filter((_,i) => q.ticks[i]) } : { ...q, sets:String(q.ticks.filter(Boolean).length) }; // 실제로 한 세트만
+const did = q => !q?.ticks ? q : q.rows ? { unit:q.unit, base:q.base, as:q.as, rows:q.rows.filter((_,i) => q.ticks[i]) } : { ...q, sets:String(q.ticks.filter(Boolean).length) }; // 실제로 한 세트만
 const some = q => !!(q?.done || q?.ticks || q?.result);
 const dots = t => t.length < 2 ? '' : t.map((on,i) => `<input type="checkbox" data-f="tick" data-n="${i+1}" aria-label="${i+1}세트 완료" ${on?'checked':''}>`).join('');
 const expand = x => x.rows?.length ? copy(x.rows) : Array.from({ length:Math.min(Math.max(parseInt(x.sets) || 1, 1), 12) }, () => ({ reps:x.reps, weight:x.weight }));
@@ -172,13 +172,21 @@ const pct = v => /^(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?%?(\+?)$/.exec(String(v).
 const isPct = x => !isWod(x) && loads(x).some(v => (x.unit === '%' || /%/.test(v)) && pct(v));
 const refOf = (e, member) => e.ref === '-' ? '' : e.ref || (maxOf(member, canon(e.name)) ? canon(e.name) : guess(e.name));
 const near = (v, u) => u === 'lb' ? Math.max(5, Math.round(v / 5) * 5) : Math.round(v * 2) / 2; // 0.5kg, 5lb 단위로 반올림
-function calc(x, base) { // "36/39/42kg"
-  if (!base || !isPct(x)) return '';
-  const l = loads(x).map(v => { const m = x.unit === '%' || /%/.test(v) ? pct(v) : null; if (!m) return v || '-'; const a = near(m[1] * base.weight / 100, base.unit), b = m[2] ? near(m[2] * base.weight / 100, base.unit) : a; return a + (b !== a ? '~' + b : '') + m[3]; });
-  return same(l) + base.unit;
+const conv = (v, from, to) => from === to ? v : to === 'kg' ? v * LB : v / LB;
+function calc(x, base, as = x.as) { // "36/39/42kg". as: 그날 쓰는 단위(kg|lb). %는 무게로, 적힌 무게는 그 단위로 바꿈
+  if (isWod(x)) return '';
+  if (isPct(x)) {
+    if (!base) return ''; const u = as || base.unit, w = conv(base.weight, base.unit, u);
+    return same(loads(x).map(v => { const m = x.unit === '%' || /%/.test(v) ? pct(v) : null; if (!m) return v || '-'; const a = near(m[1] * w / 100, u), b = m[2] ? near(m[2] * w / 100, u) : a; return a + (b !== a ? '~' + b : '') + m[3]; })) + u;
+  }
+  const l = as ? loads(x).map(v => { const m = /^(\d+(?:\.\d+)?)\s*(kg|lb)?$/i.exec(String(v).trim()); return m && +m[1] ? { v:+m[1], u:(m[2] || uOf(x)).toLowerCase() } : null; }) : [];
+  return l.some(q => q && ['kg','lb'].includes(q.u) && q.u !== as) ? same(l.map(q => q ? near(conv(q.v, q.u, as), as) : '-')) + as : '';
 }
 const baseOf = (w, e, r) => w.date < today() && r?.base || (m => m ? { lift:m.lift, weight:+m.weight, unit:m.unit } : r?.base)(maxOf(w.member_id, refOf(e, w.member_id), w.date < today() ? w.date : '')); // 지난 운동은 그때의 기준
-const calcNote = (x, base) => calc(x, base) ? `<p class="calc"><b>${esc(calc(x, base))}</b> ${esc(base.lift)} ${base.weight}${base.unit} 기준</p>` : '';
+const calcNote = (x, base, as) => { const t = calc(x, base, as); return t ? `<p class="calc"><b>${esc(t)}</b> ${isPct(x) ? `${esc(base.lift)} ${base.weight}${base.unit} 기준` : `${as === 'kg' ? 'kg으로' : 'lb로'} 바꾼 무게`}</p>` : ''; };
+// 그날 쓰는 단위: 이 기기에서 고른 값, 없으면 기록에 남은 값, 둘 다 없으면 원래 단위
+const dayUnit = date => { const v = (ls.get('training-unit:' + db.me.id) || {})[date]; return v ?? (of(db.me.id).filter(w => w.date === date).flatMap(w => w.exercises.map(e => w.log?.entries[e.id]?.as)).find(Boolean) || ''); };
+const weighed = e => !isWod(e) && (isPct(e) || loads(e).some(v => /^\d+(\.\d+)?\s*(kg|lb)?$/i.test(String(v).trim()) && +parseFloat(v)));
 
 // ---------- 저장소: 체험용 / Supabase ----------
 const KEY = 'training-demo-v1';
@@ -403,15 +411,15 @@ function memberView() {
   ls.set(seenKey(), seen);
   return head(ui.date===today() ? self ? '내 오늘 운동' : `${esc(db.me.name)}님, 오늘 운동` : nice(ui.date), now.length ? now.map(w=>esc(w.title)).join(', ') : '예정된 운동이 없습니다', n, exs.length) +
   `<div class="stick"><div class="w"><div class="segs" id="segs">${segs(exs)}</div><span id="sync" role="status"></span></div></div>
-  <main class="w">${self?draftNote():''}${top}${days(list)}${self?addRow():''}${now.map(w => { const l = w.log, out = !!box[w.id]?.submitted;
+  <main class="w">${self?draftNote():''}${top}${days(list)}${self?addRow():''}${now.some(w => w.exercises.some(weighed)) ? `<div class="theme"><span class="soft">${ui.date === today() ? '오늘' : '이날'} 쓰는 단위</span><div class="seg" role="group" aria-label="무게 단위">${[['','원래대로'],['kg','kg'],['lb','lb']].map(([k,t]) => `<button data-a="dayunit" data-v="${k}" aria-pressed="${dayUnit(ui.date) === k}">${t}</button>`).join('')}</div></div>` : ''}${now.map(w => { const l = w.log, out = !!box[w.id]?.submitted;
     return `<section class="card" data-w="${w.id}">${now.length>1||l?.submitted?`<div class="row sp"><h2>${esc(w.title)}</h2>${l?.submitted?`<span class="tag">${self?(out?'저장 전':'완료'):out?'전달 전':'보냄'}</span>`:''}</div>`:''}${comment(w)}${w.note?`<p>${esc(w.note)}</p>`:''}
     <div class="list">${w.exercises.map(e => { const r = l?.entries[e.id] || {}, p = last(db.me.id, e.name, w.date, e.wod);
       if (isWod(e)) return `<div class="ex" data-e="${e.id}"><div class="do"><div><label for="d${e.id}"><h3>${esc(e.name)}</h3></label>${big(e)}${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}${p||e.video?`<div class="soft">${p?`지난번 ${esc(amount(p))}`:''} ${link(e.video)}</div>`:''}</div><input type="checkbox" id="d${e.id}" data-f="done" aria-label="${esc(e.name)} 완료" ${r.done?'checked':''}></div><label>와드 기록: ${hint(e.wod)[0]}<input id="res${e.id}" data-f="result" maxlength="100" autocomplete="off" placeholder="${hint(e.wod)[1]}" value="${esc(r.result)}"></label><p class="check ask" ${r.done && !r.result ? '' : 'hidden'}>기록을 남기면 다음에 같은 와드를 할 때 비교할 수 있어요.</p></div>`;
       const now = r.sets === undefined ? e : r, per = !!now.rows?.length || ui.per.has(e.id), changed = amount(now) !== amount(e), split = mixed(e), t = ticks(r, setCount(now));
-      const info = `${calcNote(e, baseOf(w, e, r)) || (db.maxes && isPct(e) && refOf(e, w.member_id) ? `<button class="txt" data-a="sub" data-v="best">${esc(refOf(e, w.member_id))} 기록을 넣으면 무게가 계산돼요</button>` : '')}${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}${p||e.video?`<div class="soft">${p?`지난번 ${esc(amount(p))}`:''} ${link(e.video)}</div>`:''}`, all = `<input type="checkbox" id="d${e.id}" data-f="done" aria-label="${esc(e.name)} 모든 세트 완료" ${r.done?'checked':''}>`, name = `<label for="d${e.id}"><h3>${esc(e.name)}</h3></label>`;
+      const as = dayUnit(w.date), info = `${calcNote(e, baseOf(w, e, r), as) || (db.maxes && isPct(e) && refOf(e, w.member_id) ? `<button class="txt" data-a="sub" data-v="best">${esc(refOf(e, w.member_id))} 기록을 넣으면 무게가 계산돼요</button>` : '')}${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}${p||e.video?`<div class="soft">${p?`지난번 ${esc(amount(p))}`:''} ${link(e.video)}</div>`:''}`, all = `<input type="checkbox" id="d${e.id}" data-f="done" aria-label="${esc(e.name)} 모든 세트 완료" ${r.done?'checked':''}>`, name = `<label for="d${e.id}"><h3>${esc(e.name)}</h3></label>`;
       return `<div class="ex" data-e="${e.id}">${split ? `<div class="do"><div class="row sp">${name}<label class="soft" for="d${e.id}">전체</label></div>${all}</div><div class="sls">${setLines(e, now, t)}</div>${info}` : `<div class="do"><div>${name}<div class="n">${lines(e)}</div>${info}</div>${all}</div><div class="ticks">${dots(t)}</div>`}
       <details ${changed||ui.per.has(e.id)?'open':''}><summary><u>다르게 했어요</u></summary>${per ? setRows(expand(now), 'data-f', uOf(now)) + `<div class="row"><button data-a="setadd" data-v="${e.id}">세트 추가</button><button class="txt" data-a="setcut" data-v="${e.id}">마지막 세트 빼기</button></div>`
-        : `<div class="nums">${[['sets','세트'],['reps','횟수·시간'],['weight',`무게(${uOf(now)})`]].map(([f,t])=>`<label>${t}<input id="${f}${e.id}" data-f="${f}" ${f==='reps'?'':'inputmode="decimal"'} maxlength="20" value="${esc(now[f])}"></label>`).join('')}</div><button class="txt" data-a="per" data-v="${e.id}">세트마다 다르게 적기</button>`}${now.unit === '%' ? '<p class="soft">실제로 든 무게는 60kg처럼 단위까지 적어 주세요.</p>' : ''}</details></div>`; }).join('')}</div>
+        : `<div class="nums">${[['sets','세트'],['reps','횟수·시간'],['weight',`무게(${uOf(now)})`]].map(([f,t])=>`<label>${t}<input id="${f}${e.id}" data-f="${f}" ${f==='reps'?'':'inputmode="decimal"'} maxlength="20" value="${esc(now[f])}"></label>`).join('')}</div><button class="txt" data-a="per" data-v="${e.id}">세트마다 다르게 적기</button>`}${now.unit === '%' || as && as !== uOf(now) ? `<p class="soft">실제로 든 무게는 ${as === 'lb' ? '135lb' : '60kg'}처럼 단위까지 적어 주세요.</p>` : ''}</details></div>`; }).join('')}</div>
     ${extraBox(w, w === now[now.length-1])}
     <label>오늘 어땠나요?<select id="ef${w.id}" data-f="effort"><option value="">선택</option>${EFFORT.map(x=>`<option ${l?.effort===x?'selected':''}>${x}</option>`).join('')}</select></label>
     <label>${self?'메모 (나만 봄)':'트레이너에게 남길 말'}<textarea id="me${w.id}" data-f="memo" maxlength="2000" placeholder="${self?'컨디션이나 다음에 바꿀 점':'불편했던 부위나 궁금한 점'}">${esc(l?.memo)}</textarea></label>
@@ -423,7 +431,7 @@ function extraBox(w, last) { // 따로 한 운동 목록과 입력칸. 입력값
   if (!l.length && !can && !f) return '';
   const form = f ? `<div class="xf"><label>운동 이름<input id="xname" data-p="name" list="xnames" maxlength="60" autocomplete="off" placeholder="예: 러닝, 이두 컬" value="${esc(f.name)}"></label><datalist id="xnames">${[...new Set(of(db.me.id).flatMap(q => everything(q).filter(e => !isWod(e)).map(e => e.name)))].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <div class="nums"><label>세트<input data-p="sets" inputmode="numeric" maxlength="20" value="${esc(f.sets)}"></label><label>횟수·시간<input data-p="reps" maxlength="20" placeholder="12, 30분" value="${esc(f.reps)}"></label><label>무게<input data-p="weight" inputmode="decimal" maxlength="20" value="${esc(f.weight)}"></label></div>
-    <label class="unit">무게 단위<select data-p="unit">${[['','kg'],['lb','lb']].map(([v,t]) => `<option value="${v}" ${f.unit === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <div class="theme"><span class="soft">무게 단위</span><div class="seg" role="group" aria-label="무게 단위">${[['','kg'],['lb','lb']].map(([v,t]) => `<button data-a="xunit" data-v="${v}" aria-pressed="${f.unit === v}">${t}</button>`).join('')}</div></div>
     <label>설명 (선택)<textarea data-p="tip" maxlength="500" rows="2" placeholder="거리, 속도, 느낌 등">${esc(f.tip)}</textarea></label><p class="soft">이름만 적어도 됩니다.</p>
     <div class="row"><button class="pri" data-a="xsave">${f.id ? '고친 내용 저장' : '저장'}</button><button data-a="xcancel">취소</button></div></div>` : '';
   return `<div class="extra"><h3>따로 한 운동${l.length ? ` ${l.length}개` : ''}</h3>${l.length ? '' : '<p class="soft">정해진 운동 말고 더 한 것이 있으면 적어 주세요.</p>'}${l.map(x => f?.id === x.id ? form : `<div class="xr"><div><b>${esc(x.name)}</b>${extraSpec(x)}</div><span class="row"><button class="txt" data-a="xedit" data-v="${w.id}" data-x="${esc(x.id)}">고치기</button><button class="txt del" data-a="xdel" data-v="${w.id}" data-x="${esc(x.id)}">지우기</button></span></div>`).join('')}${f && !f.id ? form : can && !f ? `<button data-a="xnew" data-v="${w?.id || ''}">${l.length ? '하나 더 넣기' : '따로 한 운동 넣기'}</button>` : ''}</div>`;
@@ -471,7 +479,7 @@ async function keepMax(list, text) { // 띄어쓰기만 다른 종목은 있던 
 }
 function top1(r) { // 한 번의 운동에서 가장 높은 값과 그때 횟수: 무게가 있으면 무게, 없으면 횟수나 시간
   const x = did(r), R = x.rows || [x], l = R.map(q => { const s = String(q.weight).trim(), m = /^(\d+(?:\.\d+)?)\s*(kg|lb)?$/i.exec(s), reps = String(q.reps || '');
-    if (x.unit === '%' && !(m && m[2]) || /%/.test(s)) { const p = pct(s); return p && x.base ? { v:near(p[1] * x.base.weight / 100, x.base.unit), u:x.base.unit, reps, pc:true } : null; }
+    if (x.unit === '%' && !(m && m[2]) || /%/.test(s)) { const p = pct(s), u = x.as || x.base?.unit; return p && x.base ? { v:near(p[1] * conv(x.base.weight, x.base.unit, u) / 100, u), u, reps, pc:true } : null; }
     return m ? { v:+m[1], u:(m[2] || uOf(x)).toLowerCase(), reps } : null; }).filter(q => q && q.v > 0);
   if (l.length) return l.reduce((a, b) => toKg(b.v, b.u) > toKg(a.v, a.u) ? b : a);
   if (R.some(q => /[%\d]/.test(q.weight))) return null;
@@ -564,9 +572,10 @@ function bestView(member) {
     <div class="list">${formRows().map(x => { const a = x.x ? `data-x="${x.i}"` : `data-l="${esc(x.lift)}"`, name = x.x ? '추가한 종목' : x.lift; return `<div class="fr ${x.touched ? 'on' : ''}">${x.x ? `<input data-b="name" ${a} maxlength="60" placeholder="예: 파워스내치" aria-label="종목 이름" value="${esc(x.raw)}">` : `<div><b>${esc(x.lift)}</b>${need.includes(x.lift) ? '<span class="soft">프로그램에 필요합니다</span>' : x.m ? `<span class="soft">${nice(x.m.date)}</span>` : ''}</div>`}<input data-b="v" ${a} inputmode="decimal" maxlength="10" autocomplete="off" placeholder="0" aria-label="${esc(name)} 무게" value="${esc(x.v)}">${U(x, a)}<p class="check">${esc(warnOf(x))}</p></div>`; }).join('')}</div>
     <button data-a="addlift">다른 종목 넣기</button></section><div class="dock"><button class="pri" id="formsave" data-a="saveform" ${n ? '' : 'disabled'}>${n ? `${n}개 저장하기` : '바꾼 기록이 없습니다'}</button>${have.length ? '<button data-a="noform">취소</button>' : ''}</div>${demoNote()}</main>`;
   }
-  const open = l => { const h = histOf(member, l), m = h[h.length-1], pc = ui.pc || 100, W = +m.weight; return `<div class="more">${barbell(near(W * pc / 100, m.unit), m.unit)}
-    <div class="pcs">${[100,95,90,85,80,75,70,65,60,55,50,40].map(q => `<button data-a="pc" data-v="${q}" aria-pressed="${q === pc}"><span>${q}%</span><b>${near(W * q / 100, m.unit)}</b></button>`).join('')}</div>
-    ${m.unit === 'kg' ? `<div class="row bars"><span class="soft">바 무게</span>${[20,15].map(q => `<button data-a="bar" data-v="${q}" aria-pressed="${barKg() === q}">${q}kg</button>`).join('')}</div>` : ''}
+  const open = l => { const h = histOf(member, l), m = h[h.length-1], pc = ui.pc || 100, U = ui.lu || m.unit, W = conv(+m.weight, m.unit, U); return `<div class="more">${barbell(near(W * pc / 100, U), U)}
+    <div class="pcs">${[100,95,90,85,80,75,70,65,60,55,50,40].map(q => `<button data-a="pc" data-v="${q}" aria-pressed="${q === pc}"><span>${q}%</span><b>${near(W * q / 100, U)}</b></button>`).join('')}</div>
+    <div class="row bars"><span class="soft">보기 단위</span>${['kg','lb'].map(q => `<button data-a="lu" data-v="${q}" aria-pressed="${U === q}">${q}</button>`).join('')}</div>
+    ${U === 'kg' ? `<div class="row bars"><span class="soft">바 무게</span>${[20,15].map(q => `<button data-a="bar" data-v="${q}" aria-pressed="${barKg() === q}">${q}kg</button>`).join('')}</div>` : ''}
     ${h.length > 1 ? trend({ max:true, list:h.map(x => ({ date:x.date, t:{ v:+x.weight, u:x.unit, reps:'' } })) }).replace(/<details[\s\S]*$/, '') : ''}
     <h3>지난 기록</h3><div class="past2">${[...h].reverse().map(x => `<div class="row sp"><span>${nice(x.date)}</span><b>${+x.weight}${x.unit}</b><span class="row"><button class="txt" data-a="fixmax" data-v="${esc(l)}" data-d="${x.date}">고치기</button><button class="txt del" data-a="nomax" data-v="${esc(l)}" data-d="${x.date}">지우기</button></span></div>`).join('')}</div></div>`; };
   return title + `<main class="w">${backRow(member)}${candidates(member).map(c => `<div class="cand"><p><b>${esc(c.lift)} ${c.v}${c.u}</b>${c.reps ? ` × ${esc(c.reps)}${unit(c.reps, '회')}` : ''}로 기록됐습니다 (${short(c.date)}). 지금 기준 ${+c.m.weight}${c.m.unit}보다 무겁습니다.</p><div class="row"><button class="pri" data-a="take" data-v="${esc(c.lift)}">기준으로 저장</button><button data-a="leave" data-v="${esc(c.lift)}">그냥 두기</button></div></div>`).join('')}
@@ -889,8 +898,14 @@ const act = {
     if (w.exercises.some(e => isWod(e) && w.log?.entries[e.id]?.done && !w.log.entries[e.id].result) && !sure(b, '와드 기록이 비어 있습니다. 그래도 '+(mine(w)?'마칠까요?':'보낼까요?'))) return;
     put(w, { submitted:true, saved_at:new Date().toISOString() }); draw();
   },
-  xnew(v) { ui.extra = { w:v, date:ui.date, id:'', name:'', sets:'', reps:'', weight:'', unit:'', tip:'' }; draw(); $('#xname').focus(); },
+  dayunit(v) { // 이미 체크한 운동도 그 단위로 했다고 남김
+    const k = 'training-unit:' + db.me.id, m = { ...(ls.get(k) || {}), [ui.date]:v }; ls.set(k, Object.fromEntries(Object.entries(m).sort().slice(-60)));
+    for (const w of of(db.me.id).filter(q => q.date === ui.date)) { const ch = {}; for (const e of w.exercises) { const { as, ...q } = w.log?.entries[e.id] || {}; if (!isWod(e) && some(q) && (as || '') !== v) ch[e.id] = v ? { ...q, as:v } : q; } if (Object.keys(ch).length) put(w, { entries:ch }); }
+    draw();
+  },
+  xnew(v) { const as = dayUnit(ui.date), old = of(db.me.id).filter(w => w.date <= ui.date).flatMap(extras).filter(x => x.weight).pop(); ui.extra = { w:v, date:ui.date, id:'', name:'', sets:'', reps:'', weight:'', unit:(as || old?.unit) === 'lb' ? 'lb' : '', tip:'' }; draw(); $('#xname').focus(); },
   xedit(v, b) { const x = extras(get(v)).find(q => q.id === b.dataset.x); ui.extra = { w:v, date:ui.date, id:x.id, at:x.at, name:x.name, sets:x.sets || '', reps:x.reps || '', weight:x.weight || '', unit:x.unit || '', tip:x.tip || '' }; draw(); $('#xname').focus(); },
+  xunit(v, b) { ui.extra.unit = v; b.parentNode.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); },
   xcancel() { ui.extra = null; draw(); },
   async xsave(_, b) {
     const f = ui.extra, name = f.name.trim(); if (!name) { $('#xname').focus(); return say('운동 이름을 적어 주세요'); }
@@ -962,7 +977,8 @@ const act = {
   theme(v, b) { if (!ls.set('training-theme', v || null)) say('이 브라우저에서는 저장되지 않습니다'); paint(); b.parentNode.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); }, // 다시 그리지 않아 적던 내용이 그대로 남음
   wordy() { const v = $('#email').value; ls.set('training-login', wordy() ? null : 'word'); ui.bad = false; draw(); $('#email').value = v; $(v ? '#pass' : '#email').focus(); },
   newpw() { const p = db.members.find(m=>m.id===ui.member); ui.ask = { title:'비밀번호 새로 정하기', sub:`${esc(p.name)}님의 비밀번호를 바꿉니다`, label:'생년월일 6자리', pin:true, hint:'1990년 1월 2일이면 900102입니다. 저장하면 예전 비밀번호로는 로그인할 수 없습니다. 이미 로그인된 휴대폰은 그대로 쓸 수 있습니다.', async run(v) { return save(() => store.setPassword(p.id, v), '비밀번호를 바꿨습니다. 회원에게 알려 주세요'); } }; go('ask'); },
-  lift(v) { ui.lift = ui.lift === v ? '' : v; ui.pc = 100; draw(); },
+  lift(v) { ui.lift = ui.lift === v ? '' : v; ui.pc = 100; ui.lu = ''; draw(); },
+  lu(v) { ui.lu = v; draw(); },
   pc(v) { ui.pc = +v; draw(); },
   bar(v) { ls.set('training-bar', +v); draw(); },
   form() { ui.form = { date:today(), rows:{}, extra:[] }; ui.lift = ''; draw(true); },
@@ -1018,7 +1034,7 @@ document.addEventListener('change', e => {
   if (t.dataset.b === 'date') draw();
   if (t.id === 'pick') { ui.pick = t.value; draw(); }
 });
-const putSets = (w, e, x, wait) => { if (x.rows) Object.assign(x, flat(x)); const b = isPct(x) && baseOf(w, e, w.log?.entries[e.id]); if (b) x.base = b; put(w, { entries:{ [e.id]: some(x) || amount(x) !== amount(e) ? x : null } }, wait); };
+const putSets = (w, e, x, wait) => { if (x.rows) Object.assign(x, flat(x)); const b = isPct(x) && baseOf(w, e, w.log?.entries[e.id]); if (b) x.base = b; const as = dayUnit(w.date); if (as) x.as = as; put(w, { entries:{ [e.id]: some(x) || amount(x) !== amount(e) ? x : null } }, wait); };
 function record(t) { // 건드린 항목만 저장: 완료했거나 목표와 다르게 고친 운동
   const card = t.closest('[data-w]'), w = get(card.dataset.w), row = t.closest('[data-e]'), f = t.dataset.f, had = !!w.log?.entries._e; let flip = false;
   if (row) {
