@@ -85,6 +85,7 @@ button{touch-action:manipulation}.fold{padding:12px 0;gap:4px}.fold .row{flex-wr
 .unit.ref{grid-template-columns:auto minmax(0,200px)}.unit[hidden]{display:none}.mx{padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap}.mx>div:first-child{flex:1;min-width:0}.mx .n{font-size:24px;white-space:nowrap}.mx .n em{font-style:normal;font-size:.7em;color:var(--soft)}.mx .row{flex:none;flex-wrap:nowrap;gap:0}.mx button{white-space:nowrap;padding-inline:12px}.mx button.txt{padding-inline:8px}
 .chart{--c:light-dark(#2159b8,#6f9cf5);max-width:560px}.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}.chart line{stroke:var(--line);stroke-width:1}.chart text{font-size:12px;fill:var(--soft)}.chart .val{font-size:14px;font-weight:700;fill:var(--ink)}.chart polyline{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.chart circle{fill:var(--c);stroke:var(--bg);stroke-width:2}.chart .on circle{r:7px}.chart .done,.key .done{fill:var(--c);background:light-dark(#2159b8,#6f9cf5)}.chart .plan,.key .plan{fill:light-dark(#c9d8f1,#33425f);background:light-dark(#c9d8f1,#33425f)}.chart .on .done,.chart .on .plan{stroke:var(--ink);stroke-width:1.5}.hit,.hit:focus,.hit:focus-visible{cursor:pointer;outline:none}.read{margin:4px 0 0;font-weight:650}
 .key{display:flex;gap:16px;font-size:14px;color:var(--soft)}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.hist{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin-top:10px;font-size:15px}.hist span:nth-child(odd){color:var(--soft);white-space:nowrap}
+.pin{position:relative;display:block}.pin input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;z-index:1}.pin>span{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:340px}.pin i{font-style:normal;font-size:22px;font-weight:700;color:var(--ink);height:56px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}.pin input:focus+span .at{border-color:light-dark(#2159b8,#8ab0ff);box-shadow:0 0 0 2px light-dark(#2159b8,#8ab0ff)}
 </style>
 </head>
 <body>
@@ -689,9 +690,13 @@ function editView() {
   <div class="row"><button type="button" class="pri" data-a="savew">${ui.next.length ? '저장하고 다음 날' : '저장'}</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
 }
 
+// 숫자 6칸: 실제 입력칸 하나를 투명하게 겹쳐 두고 칸은 그림으로만 보여줌(붙여넣기와 자동 완성이 그대로 됨)
+const pinBox = (id, show, auto) => `<span class="pin"><input id="${id}" data-pin="${show ? 'show' : ''}" type="${show ? 'text' : 'password'}" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="${auto}" title="숫자 6자리" required><span aria-hidden="true">${'<i></i>'.repeat(6)}</span></span>`;
+function pinned(t) { t.value = t.value.normalize('NFKC').replace(/\D/g, '').slice(0, 6); const v = t.value; [...t.nextElementSibling.children].forEach((q,i) => { q.textContent = i < v.length ? (t.dataset.pin ? v[i] : '●') : ''; q.className = i === Math.min(v.length, 5) ? 'at' : ''; }); }
+const wordy = () => ls.get('training-login') === 'word'; // 이 기기에서 문자 비밀번호로 로그인(트레이너)
 const pwHelp = () => ui.bad ? '이메일 또는 비밀번호가 맞지 않습니다. 회원 비밀번호는 생년월일 6자리입니다. 예: 1990년 1월 2일이면 900102. 그래도 안 되면 트레이너에게 알려 주세요.' : '비밀번호를 잊었다면 트레이너에게 알려 주세요. 바로 새로 정해 드립니다.';
-const loginView = () => head('오늘 운동을 시작할까요?', '트레이너에게 받은 계정으로 로그인하세요').replace('</div></header>', `<div id="bar">${plates(6,6)}</div></div></header>`) + `<main class="w"><form id="login" class="card box"><label>이메일<input id="email" type="email" autocomplete="username" required></label><label>비밀번호<input id="pass" type="password" autocomplete="current-password" required></label><button class="pri">로그인</button><p class="${ui.bad ? 'check' : 'soft'}" id="pwhelp" role="status">${pwHelp()}</p></form></main>`;
-const askView = a => head(a.title, a.sub) + `<main class="w"><form id="ask" class="card box"><label>${a.label}<input id="askv" type="${a.type}" value="${esc(a.value||'')}" minlength="${a.min}" maxlength="${a.max||72}" ${a.type==='password'?'autocomplete="new-password"':'autocomplete="off"'} ${a.attr||''} required></label>${a.hint?`<p class="soft">${a.hint}</p>`:''}<div class="row"><button class="pri">저장</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
+const loginView = () => head('오늘 운동을 시작할까요?', '트레이너에게 받은 계정으로 로그인하세요').replace('</div></header>', `<div id="bar">${plates(6,6)}</div></div></header>`) + `<main class="w"><form id="login" class="card box"><label>이메일<input id="email" type="email" autocomplete="username" required></label><label>${wordy() ? '비밀번호<input id="pass" type="password" autocomplete="current-password" required>' : `비밀번호 숫자 6자리${pinBox('pass', false, 'current-password')}`}</label><button class="pri">로그인</button><p class="${ui.bad ? 'check' : 'soft'}" id="pwhelp" role="status">${pwHelp()}</p><button type="button" class="txt" data-a="wordy">${wordy() ? '회원 로그인 (숫자 6자리)' : '트레이너 로그인 (문자 비밀번호)'}</button></form></main>`;
+const askView = a => head(a.title, a.sub) + `<main class="w"><form id="ask" class="card box"><label>${a.label}${a.pin ? pinBox('askv', true, 'off') : `<input id="askv" type="${a.type}" value="${esc(a.value||'')}" minlength="${a.min}" maxlength="${a.max||72}" ${a.type==='password'?'autocomplete="new-password"':'autocomplete="off"'} ${a.attr||''} required>`}</label>${a.hint?`<p class="soft">${a.hint}</p>`:''}<div class="row"><button class="pri">저장</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
 
 const sure = (b, text) => b.dataset.sure ? true : (() => { const old = b.innerHTML; b.dataset.sure = 1; b.textContent = text; setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sure; b.innerHTML = old; } }, 4000); return false; })(); // 4초 안에 한 번 더 눌러야 실행
 function draw(top) {
@@ -815,7 +820,8 @@ const act = {
   up(v) { const x = ui.edit.exercises; [x[v-1], x[v]] = [x[v], x[v-1]]; keepDraft(); draw(); },
   cancel(_, b) { if (ui.view==='edit') { if (ui.dirty && !sure(b, ui.next.length ? `남은 ${ui.next.length + 1}일을 버리고 나가기` : '저장하지 않고 나가기')) return; if (ui.dirty) ls.set('training-draft'); } ui.edit = null; ui.dirty = false; go(base()); },
   rename() { const p = db.members.find(m=>m.id===ui.member); ui.ask = { title:'이름 바꾸기', sub:'회원 화면에도 이 이름이 보입니다', label:'이름', type:'text', value:p.name, min:1, max:40, async run(v) { if (await save(() => store.rename(p.id, v), '이름을 바꿨습니다')) { p.name = v; return true; } } }; go('ask'); },
-  newpw() { const p = db.members.find(m=>m.id===ui.member); ui.ask = { title:'비밀번호 새로 정하기', sub:`${esc(p.name)}님의 비밀번호를 바꿉니다`, label:'생년월일 6자리', type:'text', min:6, max:6, attr:'inputmode="numeric" pattern="[0-9]{6}" placeholder="예: 900102"', hint:'저장하면 예전 비밀번호로는 로그인할 수 없습니다. 이미 로그인된 휴대폰은 그대로 쓸 수 있습니다.', async run(v) { return save(() => store.setPassword(p.id, v), '비밀번호를 바꿨습니다. 회원에게 알려 주세요'); } }; go('ask'); },
+  wordy() { const v = $('#email').value; ls.set('training-login', wordy() ? null : 'word'); ui.bad = false; draw(); $('#email').value = v; $(v ? '#pass' : '#email').focus(); },
+  newpw() { const p = db.members.find(m=>m.id===ui.member); ui.ask = { title:'비밀번호 새로 정하기', sub:`${esc(p.name)}님의 비밀번호를 바꿉니다`, label:'생년월일 6자리', pin:true, hint:'1990년 1월 2일이면 900102입니다. 저장하면 예전 비밀번호로는 로그인할 수 없습니다. 이미 로그인된 휴대폰은 그대로 쓸 수 있습니다.', async run(v) { return save(() => store.setPassword(p.id, v), '비밀번호를 바꿨습니다. 회원에게 알려 주세요'); } }; go('ask'); },
   max(v) { const id = sid(), m = v && maxOf(id, v); ui.ask = { title:v ? `${esc(v)} 최고 기록` : '다른 운동 최고 기록', sub:'한 번에 들 수 있는 가장 무거운 무게', label:v ? '무게' : '운동 이름과 무게', type:'text', min:1, max:80, value:m ? `${+m.weight}${m.unit}` : '', attr:v ? 'inputmode="text" placeholder="예: 60 또는 135lb"' : 'placeholder="예: 파워스내치 50kg"', hint:'단위를 안 적으면 kg입니다. 오늘 날짜로 저장되고, 예전 기록은 그래프에 남습니다.', async run(t) {
     const q = /^(.*?)\s*(\d+(?:\.\d+)?)\s*(kg|킬로|키로|lbs?|파운드)?$/i.exec(t.trim()), lift = v || canon(q?.[1] || '').slice(0, 60), n = +(q?.[2] || 0);
     if (!q || (v ? q[1] : !lift) || !(n > 0 && n < 2000)) { say(v ? '무게를 숫자로 적어 주세요. 예: 60' : '운동 이름과 무게를 함께 적어 주세요. 예: 파워스내치 50kg'); return false; }
@@ -823,7 +829,7 @@ const act = {
     if (await save(() => store.saveMax(x), '최고 기록을 저장했습니다')) { db.maxes = db.maxes.filter(o => !(o.member_id === id && o.lift === lift && o.date === x.date)).concat(x); return true; }
   } }; go('ask'); },
   async nomax(v, b) { const m = maxOf(sid(), v); if (!sure(b, `${nice(m.date)} 기록 지우기`)) return; b.disabled = true; if (await save(() => store.removeMax(m), '지웠습니다')) { db.maxes = db.maxes.filter(o => o !== m); draw(); } else b.disabled = false; },
-  pw() { ui.ask = { title:'비밀번호 변경', sub:`${db.me.role === 'member' ? 6 : 8}자 이상으로 정해 주세요`, label:'새 비밀번호', type:'password', min:db.me.role === 'member' ? 6 : 8, async run(v) { const { error } = await store.sb.auth.updateUser({ password:v }); say(error ? '바꾸지 못했습니다. 다른 비밀번호로 해보거나 다시 로그인해 주세요.' : '비밀번호를 바꿨습니다'); return !error; } }; go('ask'); },
+  pw() { ui.ask = { title:'비밀번호 변경', sub:db.me.role === 'member' ? '숫자 6자리로 정해 주세요' : '8자 이상으로 정해 주세요', label:'새 비밀번호', type:'password', pin:db.me.role === 'member', min:8, async run(v) { const { error } = await store.sb.auth.updateUser({ password:v }); say(error ? '바꾸지 못했습니다. 다른 비밀번호로 해보거나 다시 로그인해 주세요.' : '비밀번호를 바꿨습니다'); return !error; } }; go('ask'); },
   async out(_, b) {
     const yes = b.dataset.sure; // 저장을 다시 시도하는 동안 확인 문구가 풀려도 두 번째 누름을 인정
     await queue; await flush();
@@ -834,6 +840,7 @@ const act = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](b.dataset.v, b); });
 document.addEventListener('input', e => {
   const t = e.target, k = t.dataset.k;
+  if (t.dataset.pin !== undefined) { pinned(t); if (t.id === 'pass' && t.value.length === 6) $('#login .pri').click(); return; } // 여섯 자리를 채우면 바로 로그인
   if (t.id === 'raw') { ui.raw = t.value; keepDraft(); }
   if (t.dataset.fb) { ui.drafts[t.dataset.fb] = t.value; ls.set('training-fb:' + boxOf, ui.drafts); }
   if (k) { const i = t.closest('[data-i]')?.dataset.i; if (t.dataset.s) ui.edit.exercises[i].rows[t.dataset.s][k === 'rr' ? 'reps' : 'weight'] = t.value; else (i === undefined ? ui.edit : ui.edit.exercises[i])[k] = t.value; keepDraft(); if (i !== undefined) { const g = t.closest('[data-i]').querySelector('.goal'); if (g) g.innerHTML = goal(ui.edit.exercises[i]); } }
@@ -884,7 +891,7 @@ document.addEventListener('submit', async e => {
   try {
     if (e.target.id === 'login') {
       const { error } = await store.sb.auth.signInWithPassword({ email:$('#email').value.trim(), password:$('#pass').value });
-      if (error) { if (error.status !== 400) return say('로그인하지 못했습니다. 잠시 후 다시 시도해 주세요'); ui.bad = true; const h = $('#pwhelp'); h.className = 'check'; h.textContent = pwHelp(); $('#pass').select(); return; }
+      if (error) { if (error.status !== 400) return say('로그인하지 못했습니다. 잠시 후 다시 시도해 주세요'); ui.bad = true; const h = $('#pwhelp'); h.className = 'check'; h.textContent = pwHelp(); const q = $('#pass'); if (wordy()) q.select(); else { q.value = ''; pinned(q); q.focus(); } return; }
       ui.bad = false;
       ui.date = today(); await refresh(true);
     } else if (e.target.id === 'ask') {
