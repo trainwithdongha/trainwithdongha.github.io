@@ -12,7 +12,7 @@
 5. `schema.sql` 맨 아래의 트레이너 지정 문장에서 이메일을 본인 것으로 바꿔 실행합니다.
 6. 프로젝트의 URL과 **Publishable key**(또는 anon key)를 `config.js`에 넣습니다.
    `secret` / `service_role` 키는 절대 넣지 마세요.
-7. `main`에 반영되면 GitHub Pages 주소(`https://juliapark1998-star.github.io/training-note/`)로 접속합니다.
+7. `main`에 반영되면 GitHub Pages 주소(`https://trainwithdongha.github.io/`)로 접속합니다.
 
 회원에게는 주소, 이메일, 임시 비밀번호를 전달하고 로그인 후 비밀번호를 바꾸게 하세요.
 휴대폰 브라우저의 공유 메뉴에서 "홈 화면에 추가"를 하면 앱처럼 열립니다.
