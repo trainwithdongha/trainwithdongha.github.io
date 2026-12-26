@@ -3,57 +3,66 @@
 <head>
 <meta charset="utf-8">
 <title>운동 노트</title>
-<meta name="claude:search" content="트레이너가 회원별 운동 프로그램을 올리고, 회원이 세트·횟수·무게를 기록하고, 트레이너가 코멘트를 남기는 운동 일지 앱입니다. 주간 일정, 목표와 실제 비교, 지난주 복사 기능이 있고 파란 상단에 바벨 그림이 있습니다. PT 회원관리, 운동일지, workout log, coaching app.">
+<meta name="claude:search" content="트레이너가 회원별 운동 프로그램을 올리고, 회원이 세트·횟수·무게를 기록하고, 트레이너가 코멘트를 남기는 운동 일지 앱입니다. 주간 일정, 목표와 실제 비교, 지난주 복사 기능이 있고, 짙은 회색 상단에 완료할 때마다 색 원판이 끼워지는 바벨 그림이 있습니다. PT 회원관리, 운동일지, workout log, coaching app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1d49c9">
+<meta name="theme-color" content="#17181b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10141f);--ink:light-dark(#141a2b,#eef1f8);--soft:light-dark(#59627a,#a5aec4);--line:light-dark(#d9deea,#323a50);--fill:light-dark(#f1f4fb,#1b2132);--blue:light-dark(#1d49c9,#8fabff);--band:#1d49c9;--yellow:#ffc91f;--red:light-dark(#c4232f,#ff8b91);--ok:light-dark(#fff6d2,#3a3313);--onblue:light-dark(#fff,#10141f)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101113);--ink:light-dark(#17181b,#f1f1f2);--soft:light-dark(#62656d,#a3a6ae);--line:light-dark(#e1e2e5,#303238);--fill:light-dark(#f4f4f5,#1b1d21);--band:light-dark(#17181b,#1b1d21);--red:light-dark(#d3232b,#ff6b6b);--hot:#d3232b;--btn:light-dark(#17181b,#f1f1f2);--onbtn:light-dark(#fff,#17181b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,6vw,42px);line-height:1.1;font-weight:800}h2{font-size:21px;font-weight:800;line-height:1.3}h3{font-size:17px;font-weight:600}
-.w{width:min(100% - 32px,760px);margin-inline:auto}
-header{background:var(--band);color:#fff;padding:14px 0 26px}
-.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:22px}
-.top b{font-weight:800}header p{margin-top:8px;color:#dfe7ff}
-main{padding:24px 0 72px;display:grid;gap:20px}
-button,.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
-button.txt{border:0;background:none;color:var(--blue);padding-inline:8px}button.del{color:var(--red)}
-header button{background:transparent;border-color:#8ca6f2;color:#fff}header button[aria-pressed=true]{background:#fff;color:#1d49c9;border-color:#fff}
-button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-input,textarea,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
-textarea{min-height:84px;resize:vertical}label{display:grid;gap:4px;font-size:14px;color:var(--soft)}label>*{font-size:16px;color:var(--ink)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,6.4vw,46px);line-height:1.12;font-weight:800;letter-spacing:-.03em}h2{font-size:22px;font-weight:750;line-height:1.3;letter-spacing:-.02em}h3{font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.n{font-family:'Barlow Condensed','Pretendard Variable',Pretendard,sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+.w{width:min(100% - 40px,920px);margin-inline:auto}
+header{background:var(--band);color:#fff;padding:16px 0 28px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:30px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.01em}.logo svg{width:28px;height:28px}
+.ttl{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}.ttl .n{font-size:clamp(46px,11vw,72px);line-height:.84;white-space:nowrap}.ttl .n small{font-size:.55em;color:#a3a6ae}
+header p{margin-top:8px;color:#b9bbc2}
+#bar{margin-top:26px}#bar svg{display:block;width:100%;max-width:680px;margin-inline:auto}
+.pl{animation:load .35s ease-out}@keyframes load{from{transform:translateX(-26px);opacity:0}}@media(prefers-reduced-motion:reduce){.pl{animation:none}}
+main{padding:28px 0 80px;display:grid;gap:24px}
+button{font:inherit;font-weight:650;min-height:46px;padding:9px 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+@media(hover:hover){button:hover:not(:disabled){border-color:var(--ink)}}
+button.pri{background:var(--btn);border-color:var(--btn);color:var(--onbtn)}
+button.txt{border:0;background:none;padding-inline:8px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}button.del{color:var(--red)}
+.seg{display:flex;padding:3px;background:#2b2d33;border-radius:10px;gap:2px}.seg button{min-height:44px;padding:6px 14px;font-size:15px;border:0;background:none;color:#c9cbd1}.seg button[aria-pressed=true]{background:#fff;color:#17181b}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+input,textarea,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:46px;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--ink)}
+textarea{min-height:92px;resize:vertical}label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--soft)}label>*{font-size:16px;font-weight:400;color:var(--ink)}label>h3{font-size:18px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}.wk{flex-wrap:nowrap;text-align:center}.wk button{font-size:24px;line-height:1;width:46px;padding:0}.wk b{font-weight:700}
 .soft{color:var(--soft);font-size:15px}
-.bar{display:flex;align-items:center;justify-content:center;height:92px;margin-top:20px;position:relative}
-.bar::before{content:"";position:absolute;inset-inline:0;height:8px;border-radius:4px;background:#cfd8ee}
-.side{display:flex;align-items:center;gap:4px;position:relative}.side:first-child{flex-direction:row-reverse}
-.grip{width:34%;height:12px;border-inline:8px solid #fff;position:relative}
-.pl{width:16px;height:86px;border-radius:5px;border:2px dashed #8ca6f2}.pl.on{border:0;background:var(--yellow)}.pl:nth-child(n+3){height:70px}.pl:nth-child(n+5){height:54px}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.days button{padding:6px 0;display:grid;justify-items:center;line-height:1.25;border-color:transparent;font-size:15px}.days small{font-size:13px;color:var(--soft);font-weight:400}
-.days button[aria-pressed=true]{background:var(--fill);border-color:var(--blue)}.days i{width:8px;height:8px;border-radius:50%;margin-top:3px}.days i.p{border:2px solid var(--blue)}.days i.d{background:var(--blue)}
-.card{border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px}
-.ex{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
-.do{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
-.do input[type=checkbox]{width:44px;height:44px;min-height:0;margin:0;accent-color:#1d49c9}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ex.on{background:var(--ok);margin-inline:-18px;padding:14px 18px}
-.say{background:var(--fill);border-radius:12px;padding:14px 16px;white-space:pre-wrap}
-.say b{display:block;font-size:14px;color:var(--blue)}
-.tag{font-size:14px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--fill)}.tag.hot{background:var(--yellow);color:#141a2b}
-.mem{width:100%;text-align:start;display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:16px 18px;border-radius:16px;align-items:center}
-.cmp{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px 10px;font-size:15px}.cmp>*{padding-top:6px;border-top:1px solid var(--line)}.cmp .h{border:0;color:var(--soft);font-size:14px;padding:0}.diff{font-weight:800;color:var(--blue)}.miss{color:var(--red)}
-.empty{padding:28px 18px;text-align:center;background:var(--fill);border-radius:16px}
-#st{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:24px;font-size:15px;z-index:5;max-width:92vw}#st:empty{display:none}#st button{min-height:32px;padding:0 10px;margin-left:8px}
-a{color:var(--blue)}
-@media(max-width:380px){.days button{font-size:14px}.card{padding:16px 14px}.ex.on{margin-inline:-14px;padding-inline:14px}}
+.days{display:grid;grid-template-columns:repeat(7,1fr);border-block:1px solid var(--line);padding-block:8px;gap:2px}
+.days button{padding:8px 0;display:grid;justify-items:center;line-height:1.15;border:0;border-radius:10px;background:none}.days small{font-size:13px;color:var(--soft);font-weight:500}.days .n{font-size:26px}
+.days button[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}.days button[aria-pressed=true] small{color:inherit}.days i{width:18px;height:4px;border-radius:2px;margin-top:6px}.days i.p{background:light-dark(#c3c5ca,#5a5d66)}.days i.d{background:#e0343b}
+.card{display:grid;gap:16px}.box{border:1px solid var(--line);border-radius:14px;padding:22px}
+.list{border-top:2px solid var(--ink)}
+.ex{border-bottom:1px solid var(--line);padding:16px 0;display:grid;gap:6px}
+.do{display:grid;grid-template-columns:1fr 52px;gap:14px;align-items:center}
+.do .n{font-size:27px;line-height:1.15}.do .n em{font-style:normal;color:var(--soft);font-size:.72em;margin-inline:1px 7px}
+.do input{appearance:none;-webkit-appearance:none;width:52px;height:52px;min-height:0;margin:0;padding:0;border:2px solid light-dark(#b6b8be,#5a5d66);border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.do input::after{content:"";width:20px;height:10px;border:solid light-dark(#c9cbd0,#4b4e56);border-width:0 0 3.5px 3.5px;transform:translateY(-3px) rotate(-45deg)}
+.do input:checked{background:var(--hot);border-color:var(--hot)}.do input:checked::after{border-color:#fff}
+details summary{cursor:pointer;color:var(--soft);font-size:15px;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}summary::-webkit-details-marker{display:none}summary u{text-underline-offset:4px;color:var(--ink)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:6px}
+.say{background:var(--fill);border-radius:10px;padding:16px 18px;white-space:pre-wrap}
+.say b{display:block;font-size:14px;margin-bottom:3px}
+.tag{font-size:14px;font-weight:650;padding:4px 11px;border-radius:6px;background:var(--fill);white-space:nowrap}.tag.hot{background:var(--hot);color:#fff}
+.mem{width:100%;text-align:start;display:grid;grid-template-columns:44px 1fr auto;gap:2px 14px;padding:15px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;align-items:center;font-weight:400}
+.mem b{font-size:17px;font-weight:700}.mem .av{grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--btn);color:var(--onbtn);display:grid;place-items:center;font-weight:700}.mem .tag{grid-row:span 2}.mem .soft{grid-column:2}
+.mem .n{grid-row:span 2;font-size:28px;line-height:1}.mem .n small{font-size:.65em;color:var(--soft)}.dots{display:flex;gap:4px;grid-column:2;margin-top:4px}.dots i{height:5px;flex:0 1 30px;border-radius:3px;background:light-dark(#dcdde0,#3a3d44)}.dots i.d{background:#e0343b}
+.cols{display:grid;gap:36px}@media(min-width:820px){.cols{grid-template-columns:1.15fr 1fr;gap:48px;align-items:start}}
+.cmp{display:grid;grid-template-columns:1.2fr 1fr 1fr;border-top:2px solid var(--ink)}.cmp>*{padding:11px 8px 11px 0;border-bottom:1px solid var(--line)}.cmp .h{color:var(--soft);font-size:14px;padding-block:7px}.cmp .n{font-size:20px;line-height:1.25}.cmp .n em{font-style:normal;font-size:.75em;color:var(--soft);margin-inline:1px 4px}.diff{color:var(--red)}
+.empty{padding:36px 20px;text-align:center;background:var(--fill);border-radius:14px}
+#st{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--btn);color:var(--onbtn);padding:10px 20px;border-radius:8px;font-size:15px;font-weight:600;z-index:5;width:max-content;max-width:92vw}#st:empty{display:none}#st button{min-height:36px;padding:0 12px;margin-left:10px}
+a{color:inherit;text-underline-offset:4px}
 </style>
 </head>
 <body>
@@ -76,6 +85,7 @@ const DOW = '일월화수목금토';
 const nice = s => { const d = day(s); return `${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`; };
 const num = v => /^\d+(\.\d+)?$/.test(String(v).trim());
 const amount = x => [x.sets && `${x.sets}${num(x.sets)?'세트':''}`, x.reps && `${x.reps}${num(x.reps)?'회':''}`, x.weight ? `${x.weight}${num(x.weight)?'kg':''}` : ''].filter(Boolean).join(' × ') || '자유롭게';
+const big = x => [[x.sets,'세트'],[x.reps,'회'],[x.weight,'kg']].filter(([v])=>v).map(([v,u])=>`${esc(v)}<em>${num(v)?u:''}</em>`).join('') || '자유롭게';
 const link = u => /^https?:\/\//i.test(u||'') ? `<a href="${esc(u)}" target="_blank" rel="noopener">자세 영상</a>` : '';
 const EFFORT = ['가벼웠어요','적당했어요','힘들었어요','통증이 있었어요'];
 
@@ -169,26 +179,36 @@ function save(fn, done = '저장했습니다', key) { // 순서대로 저장. ke
 async function refresh() { await queue; if (failed.size) return; db = await store.load(); draw(); }
 
 // ---------- 화면 ----------
-const plates = (n, total) => { const t = Math.min(total, 6), on = total ? Math.round(n/total*t) : 0, s = `<div class="side">${Array.from({length:t},(_,i)=>`<span class="pl ${i<on?'on':''}"></span>`).join('')}</div>`; return `<div class="bar" role="img" aria-label="${total}개 중 ${n}개 완료">${s}<div class="grip"></div>${s}</div>`; };
-const head = (title, sub, extra='') => `<header><div class="w"><div class="top"><b>운동 노트</b><div class="row">${store.live
-  ? `<button data-a="pw">비밀번호 변경</button><button data-a="out">로그아웃</button>`
-  : `<button data-a="role" data-v="trainer" aria-pressed="${store.role==='trainer'}">트레이너 화면</button><button data-a="role" data-v="member" aria-pressed="${store.role==='member'}">회원 화면</button>`}</div></div><h1>${title}</h1><p>${sub}</p>${extra}</div></header>`;
+const PL = [['#d3232b',118,21],['#2159b8',118,21],['#efb810',102,18],['#2c8a4b',86,16],['#eceef1',70,14],['#8b8f98',56,12]]; // 역도 원판 색, 높이, 두께
+const plates = (n, total) => {
+  const t = Math.min(total, 6), on = total ? Math.round(n/total*t) : 0; let x = 494;
+  const side = PL.slice(0,t).map(([c,h,w],i) => { const a = `x="${x}" y="${65-h/2}" width="${w}" height="${h}" rx="4"`; x += w+3;
+    return i<on ? `<g class="pl"><rect ${a} fill="${c}"/><rect ${a} fill="url(#sh)"/></g>` : `<rect ${a} fill="none" stroke="#5a5d66" stroke-width="1.5" stroke-dasharray="4 4"/>`; }).join('');
+  const half = `<rect x="478" y="57" width="150" height="16" rx="3" fill="url(#st1)"/><rect x="476" y="50" width="14" height="30" rx="3" fill="url(#st1)"/>${side}`;
+  return `<svg viewBox="0 0 680 130" role="img" aria-label="${total}개 중 ${n}개 완료"><defs><linearGradient id="st1" x2="0" y2="1"><stop stop-color="#f4f5f7"/><stop offset=".45" stop-color="#b4b8c0"/><stop offset="1" stop-color="#6d717a"/></linearGradient><linearGradient id="sh"><stop stop-color="#fff" stop-opacity=".28"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient></defs><rect x="190" y="61" width="300" height="8" fill="url(#st1)"/>${half}<g transform="translate(680) scale(-1 1)">${half}</g></svg>`;
+};
+const LOGO = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#d3232b"/><circle cx="14" cy="14" r="8.5" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="14" cy="14" r="3" fill="#fff"/></svg>';
+const count = (n, total) => total ? `<div class="n" id="cnt">${n}<small> / ${total}</small></div>` : '';
+const head = (title, sub, n, total) => `<header><div class="w"><div class="top"><div class="logo">${LOGO}운동 노트</div>${!store.live
+  ? `<div class="seg"><button data-a="role" data-v="trainer" aria-pressed="${store.role==='trainer'}">트레이너</button><button data-a="role" data-v="member" aria-pressed="${store.role==='member'}">회원</button></div>`
+  : db ? `<div class="seg"><button data-a="pw">비밀번호</button><button data-a="out">로그아웃</button></div>` : ''}</div><div class="ttl"><div><h1>${title}</h1><p>${sub}</p></div>${count(n, total)}</div>${total ? `<div id="bar">${plates(n, total)}</div>` : ''}</div></header>`;
 const demoNote = () => store.live ? '' : `<p class="soft">예시 회원과 기록으로 움직이는 체험판입니다. 입력한 내용은 이 기기에만 저장됩니다. <button class="txt" data-a="reset">예시 처음으로</button></p>`;
-const week = list => { const m = monday(ui.date); return `<div class="row sp"><button data-a="day" data-v="${add(ui.date,-7)}" aria-label="지난주">이전 주</button><b>${nice(m).replace(/ \(.*/,'')} ~ ${nice(add(m,6)).replace(/ \(.*/,'')}</b><button data-a="day" data-v="${add(ui.date,7)}" aria-label="다음 주">다음 주</button></div>
+const week = list => { const m = monday(ui.date); return `<div class="row sp wk"><button data-a="day" data-v="${add(ui.date,-7)}" aria-label="이전 주">‹</button><b>${nice(m).replace(/ \(.*/,'')} ~ ${nice(add(m,6)).replace(/ \(.*/,'')}</b><button data-a="day" data-v="${add(ui.date,7)}" aria-label="다음 주">›</button></div>
 <div class="days">${[...Array(7)].map((_,i) => { const d = add(m,i), ws = list.filter(w=>w.date===d), done = ws.length && ws.every(w=>w.log?.submitted);
-  return `<button data-a="day" data-v="${d}" aria-pressed="${d===ui.date}" aria-label="${nice(d)}${ws.length?(done?' 완료':' 운동 있음'):''}"><small>${d===today()?'오늘':DOW[(i+1)%7]}</small>${day(d).getDate()}<i class="${ws.length?(done?'d':'p'):''}"></i></button>`; }).join('')}</div>`; };
+  return `<button data-a="day" data-v="${d}" aria-pressed="${d===ui.date}" aria-label="${nice(d)}${ws.length?(done?' 완료':' 운동 있음'):''}"><small>${d===today()?'오늘':DOW[(i+1)%7]}</small><span class="n">${day(d).getDate()}</span><i class="${ws.length?(done?'d':'p'):''}"></i></button>`; }).join('')}</div>`; };
 const comment = w => w.feedback ? `<div class="say"><b>트레이너 코멘트</b>${esc(w.feedback.body)}</div>` : '';
 
 function memberView() {
   const list = of(db.me.id), now = list.filter(w => w.date === ui.date);
   const exs = now.flatMap(w => w.exercises.map(e => !!w.log?.entries[e.id]?.done)), n = exs.filter(Boolean).length;
   const recent = list.filter(w => w.feedback && w.date !== ui.date).sort((a,b)=>b.feedback.saved_at.localeCompare(a.feedback.saved_at))[0];
-  return head(ui.date===today() ? `${esc(db.me.name)}님, 오늘 운동` : nice(ui.date), exs.length ? `<span id="cnt">${n}/${exs.length}개 완료</span>` : '예정된 운동이 없습니다', `<div id="bar">${plates(n, exs.length)}</div>`) +
+  return head(ui.date===today() ? `${esc(db.me.name)}님, 오늘 운동` : nice(ui.date), exs.length ? now.map(w=>esc(w.title)).join(', ') : '예정된 운동이 없습니다', n, exs.length) +
   `<main class="w">${week(list)}${now.map(w => { const l = w.log;
     return `<section class="card" data-w="${w.id}"><div class="row sp"><h2>${esc(w.title)}</h2>${l?.submitted?'<span class="tag">보냄</span>':''}</div>${w.note?`<p>${esc(w.note)}</p>`:''}${comment(w)}
-    ${w.exercises.map(e => { const r = l?.entries[e.id] || {}, p = last(db.me.id, e.name, w.date);
-      return `<div class="ex ${r.done?'on':''}" data-e="${e.id}"><div class="do"><input type="checkbox" id="d${e.id}" data-f="done" ${r.done?'checked':''}><div><label for="d${e.id}"><h3>${esc(e.name)}</h3></label><div>목표 ${esc(amount(e))} ${link(e.video)}</div>${p?`<div class="soft">지난번 ${esc(amount(p))}</div>`:''}</div></div>
-      <div class="nums">${[['sets','세트'],['reps','횟수'],['weight','무게(kg)']].map(([f,t])=>`<label>${t}<input id="${f}${e.id}" data-f="${f}" ${f==='reps'?'':'inputmode="decimal"'} maxlength="20" value="${esc(r[f] ?? e[f])}"></label>`).join('')}</div></div>`; }).join('')}
+    <div class="list">${w.exercises.map(e => { const r = l?.entries[e.id] || {}, p = last(db.me.id, e.name, w.date);
+      const now = { sets:r.sets ?? e.sets, reps:r.reps ?? e.reps, weight:r.weight ?? e.weight }, changed = amount(now) !== amount(e);
+      return `<div class="ex" data-e="${e.id}"><div class="do"><div><label for="d${e.id}"><h3>${esc(e.name)}</h3></label><div class="n">${big(e)}</div>${p||e.video?`<div class="soft">${p?`지난번 ${esc(amount(p))}`:''} ${link(e.video)}</div>`:''}</div><input type="checkbox" id="d${e.id}" data-f="done" ${r.done?'checked':''}></div>
+      <details ${changed?'open':''}><summary><u>다르게 했어요</u></summary><div class="nums">${[['sets','세트'],['reps','횟수·시간'],['weight','무게(kg)']].map(([f,t])=>`<label>${t}<input id="${f}${e.id}" data-f="${f}" ${f==='reps'?'':'inputmode="decimal"'} maxlength="20" value="${esc(now[f])}"></label>`).join('')}</div></details></div>`; }).join('')}</div>
     <label>오늘 어땠나요?<select id="ef${w.id}" data-f="effort"><option value="">선택</option>${EFFORT.map(x=>`<option ${l?.effort===x?'selected':''}>${x}</option>`).join('')}</select></label>
     <label>트레이너에게 남길 말<textarea id="me${w.id}" data-f="memo" maxlength="2000" placeholder="불편했던 부위나 궁금한 점">${esc(l?.memo)}</textarea></label>
     <button class="pri" data-a="submit" data-v="${w.id}">${l?.submitted?'수정한 기록 다시 보내기':'운동 마치고 기록 보내기'}</button></section>`; }).join('') || `<div class="empty">이날은 쉬는 날입니다.${(x => x ? `<br>다음 운동은 ${nice(x.date)} ${esc(x.title)}입니다.` : '')(list.find(w=>w.date>ui.date))}</div>`}
@@ -198,19 +218,19 @@ function memberView() {
 function homeView() {
   const wait = db.workouts.filter(waiting).sort((a,b)=>a.date.localeCompare(b.date)), m = monday(today()), name = id => db.members.find(x=>x.id===id)?.name;
   const wk = db.workouts.filter(w => w.date>=m && w.date<=add(m,6)), n = wk.filter(w=>w.log?.submitted).length;
-  return head(wait.length ? `코멘트 기다리는 기록 ${wait.length}개` : '모든 기록을 확인했습니다', `이번 주 운동 ${wk.length}개 중 ${n}개 완료`, plates(n, wk.length)) +
-  `<main class="w">${wait.length?`<section class="card"><h2>확인할 기록</h2>${wait.map(w=>`<button class="mem" data-a="open" data-m="${w.member_id}" data-v="${w.date}"><b>${esc(name(w.member_id))}</b><span class="tag hot">코멘트 쓰기</span><span class="soft">${nice(w.date)} ${esc(w.title)}${w.log.effort===EFFORT[3]?' · 통증 있음':''}</span></button>`).join('')}</section>`:''}
-  <h2>회원</h2>${db.members.map(p => { const x = wk.filter(w=>w.member_id===p.id); return `<button class="mem" data-a="open" data-m="${p.id}" data-v="${today()}"><b>${esc(p.name)}</b><span class="tag">${x.length?`이번 주 ${x.filter(w=>w.log?.submitted).length}/${x.length}`:'프로그램 없음'}</span></button>`; }).join('') || '<div class="empty">아직 회원이 없습니다. Supabase에서 회원 계정을 만들면 여기에 나타납니다.</div>'}
+  return head(wait.length ? `확인할 기록 ${wait.length}개` : '모두 확인했습니다', '이번 주 회원 전체 완료', n, wk.length) +
+  `<main class="w"><div class="${wait.length?'cols':''}">${wait.length?`<section class="card"><h2>코멘트 기다리는 기록</h2><div class="list">${wait.map(w=>`<button class="mem" data-a="open" data-m="${w.member_id}" data-v="${w.date}"><span class="av">${esc([...name(w.member_id)][0])}</span><b>${esc(name(w.member_id))}</b><span class="tag ${w.log.effort===EFFORT[3]?'hot':''}">${w.log.effort===EFFORT[3]?'통증 있음':'코멘트 쓰기'}</span><span class="soft">${nice(w.date)} ${esc(w.title)}</span></button>`).join('')}</div></section>`:''}
+  <section class="card"><h2>회원별 이번 주</h2>${db.members.length?`<div class="list">${db.members.map(p => { const x = wk.filter(w=>w.member_id===p.id), d = x.filter(w=>w.log?.submitted).length; return `<button class="mem" data-a="open" data-m="${p.id}" data-v="${today()}"><span class="av">${esc([...p.name][0])}</span><b>${esc(p.name)}</b>${x.length?`<span class="n">${d}<small> / ${x.length}</small></span><span class="dots">${x.map((_,i)=>`<i class="${i<d?'d':''}"></i>`).join('')}</span>`:'<span class="tag">프로그램 없음</span>'}</button>`; }).join('')}</div>`:'<div class="empty">아직 회원이 없습니다. Supabase에서 회원 계정을 만들면 여기에 나타납니다.</div>'}</section></div>
   ${store.live?'<button data-a="export">전체 기록 내려받기 (백업)</button>':''}${demoNote()}</main>`;
 }
 
 function detailView() {
   const p = db.members.find(x=>x.id===ui.member), list = of(p.id), now = list.filter(w=>w.date===ui.date), m = monday(ui.date), wk = list.filter(w=>w.date>=m&&w.date<=add(m,6)), n = wk.filter(w=>w.log?.submitted).length;
-  return head(esc(p.name), `이 주 운동 ${wk.length}개 중 ${n}개 완료`, plates(n, wk.length)) +
+  return head(esc(p.name), wk.length ? '이 주 운동 완료' : '이 주에는 프로그램이 없습니다', n, wk.length) +
   `<main class="w"><div class="row sp"><button data-a="home">회원 목록</button><button class="txt" data-a="rename">이름 바꾸기</button></div>${week(list)}
   <div class="row"><button class="pri" data-a="new">${nice(ui.date)}에 추가</button><button data-a="copyweek">지난주 프로그램 복사</button></div>
-  ${now.map(w => { const l = w.log; return `<section class="card"><div class="row sp"><h2>${esc(w.title)}</h2><span class="tag ${waiting(w)?'hot':''}">${l?.submitted?(waiting(w)?'코멘트 대기':'확인 완료'):l?'진행 중':'아직 안 함'}</span></div>${w.note?`<p>${esc(w.note)}</p>`:''}
-    <div class="cmp"><span class="h">운동</span><span class="h">목표</span><span class="h">실제</span>${w.exercises.map(e => { const r = l?.entries[e.id]; return `<b>${esc(e.name)}</b><span>${esc(amount(e))}</span>${r?.done?`<span class="${amount(r)!==amount(e)?'diff':''}">${esc(amount(r))}</span>`:`<span class="${l?.submitted?'miss':'soft'}">${l?.submitted?'못 함':'기록 전'}</span>`}`; }).join('')}</div>
+  ${now.map(w => { const l = w.log; return `<section class="card box"><div class="row sp"><h2>${esc(w.title)}</h2><span class="tag ${waiting(w)?'hot':''}">${l?.submitted?(waiting(w)?'코멘트 대기':'확인 완료'):l?'진행 중':'아직 안 함'}</span></div>${w.note?`<p>${esc(w.note)}</p>`:''}
+    <div class="cmp"><span class="h">운동</span><span class="h">목표</span><span class="h">실제</span>${w.exercises.map(e => { const r = l?.entries[e.id]; return `<b>${esc(e.name)}</b><span class="n">${big(e)}</span>${r?.done?`<span class="n ${amount(r)!==amount(e)?'diff':''}">${big(r)}</span>`:`<span class="${l?.submitted?'diff':'soft'}">${l?.submitted?'못 함':'기록 전'}</span>`}`; }).join('')}</div>
     ${l?.effort||l?.memo?`<div class="say"><b>회원 메모${l.effort?` · ${esc(l.effort)}`:''}</b>${esc(l.memo)}</div>`:''}
     ${l?.submitted||w.feedback?`<label>코멘트<textarea id="fb${w.id}" data-fb="${w.id}" maxlength="4000" placeholder="잘한 점과 다음에 바꿀 점">${esc(ui.drafts[w.id] ?? w.feedback?.body)}</textarea></label><button class="pri" data-a="feedback" data-v="${w.id}">코멘트 저장</button>`:''}
     <div class="row"><button data-a="edit" data-v="${w.id}">수정</button><button data-a="dup" data-v="${w.id}">복사해서 새로 만들기</button><button class="txt del" data-a="del" data-v="${w.id}">삭제</button></div></section>`; }).join('') || `<div class="empty">${nice(ui.date)}에는 프로그램이 없습니다.</div>`}${demoNote()}</main>`;
@@ -219,14 +239,14 @@ function detailView() {
 function editView() {
   const w = ui.edit, names = [...new Set(db.workouts.flatMap(x=>x.exercises.map(e=>e.name)))].sort();
   return head(ui.fresh?'새 프로그램':'프로그램 수정', `${esc(db.members.find(m=>m.id===w.member_id).name)}님에게 보일 내용입니다`) +
-  `<main class="w"><form id="ed" class="card"><label>날짜<input type="date" id="edate" data-k="date" value="${w.date}" required></label><label>제목<input id="etitle" data-k="title" maxlength="80" value="${esc(w.title)}" placeholder="예: 하체와 코어" required></label><label>전체 메모<textarea id="enote" data-k="note" placeholder="오늘 신경 쓸 점">${esc(w.note)}</textarea></label>
+  `<main class="w"><form id="ed" class="card box"><label>날짜<input type="date" id="edate" data-k="date" value="${w.date}" required></label><label>제목<input id="etitle" data-k="title" maxlength="80" value="${esc(w.title)}" placeholder="예: 하체와 코어" required></label><label>전체 메모<textarea id="enote" data-k="note" placeholder="오늘 신경 쓸 점">${esc(w.note)}</textarea></label>
   <datalist id="names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   ${w.exercises.map((e,i)=>`<div class="ex" data-i="${i}"><label>운동 ${i+1}<input id="n${e.id}" data-k="name" list="names" maxlength="60" value="${esc(e.name)}" required></label><div class="nums"><label>세트<input id="s${e.id}" data-k="sets" inputmode="numeric" maxlength="20" value="${esc(e.sets)}"></label><label>횟수·시간<input id="r${e.id}" data-k="reps" maxlength="20" value="${esc(e.reps)}"></label><label>무게(kg)<input id="k${e.id}" data-k="weight" inputmode="decimal" maxlength="20" value="${esc(e.weight)}"></label></div><label>영상 링크 (선택)<input id="v${e.id}" data-k="video" type="url" value="${esc(e.video)}" placeholder="https://"></label><div class="row"><button type="button" data-a="up" data-v="${i}" ${i?'':'disabled'}>위로</button><button type="button" class="txt del" data-a="rm" data-v="${i}" ${w.exercises.length>1?'':'disabled'}>빼기</button></div></div>`).join('')}
   <button type="button" data-a="addex">운동 추가</button><div class="row"><button class="pri">저장</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
 }
 
-const loginView = () => `<header><div class="w"><h1>운동 노트</h1><p>트레이너에게 받은 계정으로 로그인하세요</p>${plates(3,4)}</div></header><main class="w"><form id="login" class="card"><label>이메일<input id="email" type="email" autocomplete="username" required></label><label>비밀번호<input id="pass" type="password" autocomplete="current-password" required></label><button class="pri">로그인</button></form></main>`;
-const askView = a => head(a.title, a.sub) + `<main class="w"><form id="ask" class="card"><label>${a.label}<input id="askv" type="${a.type}" value="${esc(a.value||'')}" minlength="${a.min}" maxlength="${a.max||72}" ${a.type==='password'?'autocomplete="new-password"':''} required></label><div class="row"><button class="pri">저장</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
+const loginView = () => head('오늘 운동을 시작할까요?', '트레이너에게 받은 계정으로 로그인하세요').replace('</div></header>', `<div id="bar">${plates(6,6)}</div></div></header>`) + `<main class="w"><form id="login" class="card box"><label>이메일<input id="email" type="email" autocomplete="username" required></label><label>비밀번호<input id="pass" type="password" autocomplete="current-password" required></label><button class="pri">로그인</button></form></main>`;
+const askView = a => head(a.title, a.sub) + `<main class="w"><form id="ask" class="card box"><label>${a.label}<input id="askv" type="${a.type}" value="${esc(a.value||'')}" minlength="${a.min}" maxlength="${a.max||72}" ${a.type==='password'?'autocomplete="new-password"':''} required></label><div class="row"><button class="pri">저장</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
 
 function draw(top) {
   if (ui.member && db && !db.members.some(m=>m.id===ui.member)) { ui.member = null; ui.view = 'home'; }
@@ -275,7 +295,7 @@ const act = {
     const w = get(v), body = $('#fb'+v).value.trim(); b.disabled = true;
     if (await save(() => store.saveFeedback(v, body), body ? '코멘트를 저장했습니다' : '코멘트를 지웠습니다')) { w.feedback = body ? { body, saved_at:new Date().toISOString() } : null; delete ui.drafts[v]; draw(); } else b.disabled = false;
   },
-  addex() { ui.edit.exercises.push(blank()); draw(); $('.ex:last-of-type [data-k=name]')?.focus(); },
+  addex() { ui.edit.exercises.push(blank()); draw(); [...document.querySelectorAll('[data-k=name]')].pop().focus(); },
   rm(v) { ui.edit.exercises.splice(+v, 1); draw(); },
   up(v) { const x = ui.edit.exercises; [x[v-1], x[v]] = [x[v], x[v-1]]; draw(); },
   cancel() { ui.edit = null; go(ui.member ? 'detail' : 'home'); },
@@ -298,7 +318,7 @@ document.addEventListener('change', e => {
   }
   const card = t.dataset.f && t.closest('[data-w]'); if (!card) return;
   putLog(get(card.dataset.w), readCard(card, get(card.dataset.w)));
-  if (t.dataset.f === 'done') { t.closest('.ex').classList.toggle('on', t.checked); const c = [...document.querySelectorAll('[data-f=done]')], n = c.filter(x=>x.checked).length; $('#cnt').textContent = `${n}/${c.length}개 완료`; $('#bar').innerHTML = plates(n, c.length); }
+  if (t.dataset.f === 'done') { const c = [...document.querySelectorAll('[data-f=done]')], n = c.filter(x=>x.checked).length; $('#cnt').outerHTML = count(n, c.length); $('#bar').innerHTML = plates(n, c.length); }
 });
 document.addEventListener('submit', async e => {
   e.preventDefault(); const b = e.target.querySelector('.pri'); b.disabled = true;
