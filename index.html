@@ -108,7 +108,10 @@ button{touch-action:manipulation}.fold{padding:12px 0;gap:4px}.fold .row{flex-wr
 .theme{display:flex;align-items:center;gap:12px}.theme .seg{background:light-dark(#ebedf0,#2b2e35)}.theme .seg button{min-width:64px}
 .list:empty{display:none}.extra{display:grid;gap:10px;border-top:2px solid var(--ink);padding-top:16px}.extra>button{justify-self:start}.xr{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.xr .row{flex:none;flex-wrap:nowrap;gap:0}.xr b{display:block}.xr .n{font-size:22px;line-height:1.2}.xr .n em{font-style:normal;color:var(--soft);font-size:.72em;margin-inline:1px 3px}.xf{display:grid;gap:14px;border:1px solid var(--line);border-radius:14px;padding:16px}
 .bell{position:relative;width:46px;padding:0;border:0;background:none;display:grid;place-items:center;margin-block:-8px;margin-right:-10px}.bell svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.bell b{position:absolute;top:3px;right:2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--hot);color:#fff;font-size:12px;line-height:20px;text-align:center}
-.bellbox{border-bottom:1px solid var(--line);padding:20px 0}.bellbox .w{display:grid;gap:12px}.bi{display:grid;grid-template-columns:10px 1fr;gap:12px;align-items:start;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:14px 0;font-weight:400}.bi i{width:9px;height:9px;border-radius:50%;margin-top:8px}.bi b{display:block;font-weight:500;color:var(--soft)}.bi .soft{font-size:14px}.bi.new i{background:var(--hot)}.bi.new b{font-weight:700;color:var(--ink)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tools{display:flex;margin-right:-10px}.tools .bell{margin-right:0}.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.veil{position:fixed;inset:0;z-index:20;background:#0007;border:0;border-radius:0;width:100%;height:100%}.bellbox{position:fixed;z-index:21;top:calc(64px + env(safe-area-inset-top));right:max(12px,calc((100vw - 920px)/2));width:min(420px,calc(100vw - 24px));max-height:min(560px,72vh);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 18px 50px #0005;display:grid;gap:10px;align-content:start;animation:pop .16s ease-out}@keyframes pop{from{opacity:0;transform:translateY(-8px)}}html:has(.bellbox){overflow:hidden}
+#pull{position:fixed;z-index:15;top:calc(env(safe-area-inset-top) - 46px);left:50%;margin-left:-21px;width:42px;height:42px;border-radius:50%;background:var(--bg);box-shadow:0 3px 14px #0004;display:grid;place-items:center;pointer-events:none;opacity:0}#pull svg{width:22px;height:22px;fill:none;stroke:var(--blue);stroke-width:2.200;stroke-linecap:round}@media(prefers-reduced-motion:reduce){.bellbox{animation:none}}
+.bi{display:grid;grid-template-columns:10px 1fr;gap:12px;align-items:start;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:14px 0;font-weight:400}.bi i{width:9px;height:9px;border-radius:50%;margin-top:8px}.bi b{display:block;font-weight:500;color:var(--soft)}.bi .soft{font-size:14px}.bi.new i{background:var(--hot)}.bi.new b{font-weight:700;color:var(--ink)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
 </head>
 <body>
@@ -425,8 +428,8 @@ function feed() {
 }
 function readBell(pick) { const all = feed(); ls.set(bellKey(), Object.fromEntries(all.slice(0, 300).map(x => [x.k, { t:x.t, r:x.r || pick(x), h:x.h }]))); }
 const bellOn = () => db && !['edit','ask'].includes(ui.view);
-const bellBtn = () => { if (!bellOn()) return ''; const n = feed().filter(x => !x.r).length; return `<button class="bell" data-a="bell" aria-expanded="${!!ui.bell}" aria-label="알림함${n ? `, 새 알림 ${n}개` : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7z"/><path d="M10 20.500a2.200 2.200 0 0 0 4 0"/></svg>${n ? `<b>${n > 99 ? '99+' : n}</b>` : ''}</button>`; };
-const bellBox = () => { if (!ui.bell || !bellOn()) return ''; const l = feed().filter(x => !x.h).slice(0, 30); return `<section class="bellbox" aria-label="알림함"><div class="w"><div class="row sp"><h2>알림함</h2><span class="row">${l.some(x => !x.r) ? '<button class="txt" data-a="bellall">모두 읽음</button>' : ''}<button class="txt" data-a="bell">닫기</button></span></div>${l.length ? `<div class="list">${l.map(x => `<button class="bi ${x.r ? '' : 'new'}" data-a="bellgo" data-v="${x.w.id}"><i></i><span><b>${esc(x.text)}</b><span class="soft">${nice(x.w.date)} ${esc(x.w.title)}</span></span>${x.r ? '' : '<span class="sr">새 알림</span>'}</button>`).join('')}</div>` : '<div class="empty">아직 알림이 없습니다.</div>'}</div></section>`; };
+const bellBtn = () => { if (!bellOn()) return ''; const n = feed().filter(x => !x.r).length; return `<span class="tools"><button class="bell" data-a="reload" aria-label="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M19.800 3.200v4.300h-4.300"/></svg></button><button class="bell" data-a="bell" aria-expanded="${!!ui.bell}" aria-label="알림함${n ? `, 새 알림 ${n}개` : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7z"/><path d="M10 20.500a2.200 2.200 0 0 0 4 0"/></svg>${n ? `<b>${n > 99 ? '99+' : n}</b>` : ''}</button></span>`; };
+const bellBox = () => { if (!ui.bell || !bellOn()) return ''; const l = feed().filter(x => !x.h).slice(0, 30); return `<button class="veil" data-a="bell" tabindex="-1" aria-hidden="true"></button><section class="bellbox" role="dialog" aria-modal="true" aria-label="알림함"><div class="row sp"><h2>알림함</h2><span class="row">${l.some(x => !x.r) ? '<button class="txt" data-a="bellall">모두 읽음</button>' : ''}<button class="txt" id="bellx" data-a="bell">닫기</button></span></div>${l.length ? `<div class="list">${l.map(x => `<button class="bi ${x.r ? '' : 'new'}" data-a="bellgo" data-v="${x.w.id}"><i></i><span><b>${esc(x.text)}</b><span class="soft">${nice(x.w.date)} ${esc(x.w.title)}</span></span>${x.r ? '' : '<span class="sr">새 알림</span>'}</button>`).join('')}</div>` : '<div class="empty">아직 알림이 없습니다.</div>'}</section>`; };
 const addRow = () => `<div class="row"><button class="pri" data-a="new">${nice(ui.date)}에 추가</button><button data-a="copyweek">지난주에서 복사해 오기</button></div>`;
 const toolRow = w => `<div class="row"><button data-a="edit" data-v="${w.id}">수정</button><button data-a="dup" data-v="${w.id}">복사해서 새로 만들기</button><button class="txt del" data-a="del" data-v="${w.id}">삭제</button></div>`;
 function memberView() {
@@ -884,7 +887,8 @@ function nextDay() { // 나눈 여러 날을 하루씩 확인하고 저장
 const act = {
   async role(v) { await queue; await flush(); store.role = v; Object.assign(ui, { view:'home', tab:'home', member:null, date:today() }); await refresh(true); scrollTo(0,0); },
   async reset() { await queue; await flush(); store.data = sample(); store.keep(); for (const k of ['training-draft','training-seen:a','training-bell:a','training-bell:t','training-fb:t','training-outbox:a','training-outbox:t','training-seen:t']) ls.set(k); box = {}; Object.assign(ui, { view:'home', tab:'home', member:null, date:today(), drafts:{} }); await refresh(true); say('예시를 처음 상태로 되돌렸습니다'); },
-  bell() { ui.bell = !ui.bell; draw(); },
+  bell() { ui.bell = !ui.bell; draw(); $(ui.bell ? '#bellx' : '.bell[data-a=bell]')?.focus({ preventScroll:true }); },
+  async reload() { await reload(); },
   bellall() { readBell(() => true); draw(); },
   bellgo(v, b) {
     if (ui.form && formList().length && !sure(b, '저장 안 하고 이동')) return;
@@ -1108,8 +1112,34 @@ function resume() {
   if (!db) return;
   if (seenDay !== today()) { const was = seenDay; seenDay = today(); if (ui.date === was && !['edit','ask'].includes(ui.view)) { ui.date = today(); draw(true); } }
   if (['edit','ask'].includes(ui.view)) return;
-  refresh().catch(e => { console.error(e); if (db.me.role === 'trainer') say('새 기록을 불러오지 못했습니다'); });
+  refresh().then(upgrade).catch(e => { console.error(e); if (db.me.role === 'trainer') say('새 기록을 불러오지 못했습니다'); });
 }
+// 새로고침: 기록을 다시 불러오고, 사이트가 새 버전이면 화면째 다시 엶
+const busyTyping = () => ui.view === 'edit' || ui.view === 'ask' || !!ui.extra || !!(ui.form && formList().length) || typing();
+async function newer() { // 지금 열린 화면보다 나중에 올라온 버전이 있으면 그 시각
+  const h = (await fetch(location.pathname, { method:'HEAD', cache:'no-store' })).headers.get('last-modified'), at = Date.parse(h); return at && at - Date.parse(document.lastModified) > 2000 ? String(at) : '';
+}
+async function upgrade() { // 같은 버전으로는 한 번만 다시 엶(반복 방지)
+  const v = await newer().catch(() => ''); if (!v || busyTyping() || pending()) return false;
+  try { if (sessionStorage.getItem('training-version') === v) return false; sessionStorage.setItem('training-version', v); } catch { return false; }
+  location.reload(); return true;
+}
+let reloading = false;
+async function reload() {
+  if (reloading) return; reloading = true; const spin = on => document.querySelector('[data-a=reload]')?.classList.toggle('spin', on); spin(true); store.wake?.();
+  try { await refresh(true); spin(true); if (!await upgrade()) say(trouble && pending() ? '아직 저장되지 않은 기록이 있습니다' : '새로 불러왔습니다'); }
+  catch (e) { console.error(e); say('불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
+  finally { reloading = false; spin(false); }
+}
+// 아이폰 홈 화면 앱에는 당겨서 새로고침이 없어 직접 넣음. 다른 브라우저는 원래 기능을 씀
+if (navigator.standalone) {
+  const el = document.body.appendChild(Object.assign(document.createElement('div'), { id:'pull', innerHTML:'<svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M19.800 3.200v4.300h-4.300"/></svg>' })); let y0 = null, x0 = 0, d = 0;
+  const show = v => { el.style.opacity = Math.min(v / 60, 1); el.style.transform = `translateY(${Math.min(v, 110)}px) rotate(${v * 3}deg)`; };
+  addEventListener('touchstart', e => { d = 0; y0 = scrollY <= 0 && e.touches.length === 1 && db && !busyTyping() && !ui.bell ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; }, { passive:true });
+  addEventListener('touchmove', e => { if (y0 === null) return; const dy = e.touches[0].clientY - y0; if (dy < 0 || Math.abs(e.touches[0].clientX - x0) > Math.max(30, dy)) { y0 = null; d = 0; return show(0); } show(d = dy * .6); }, { passive:true });
+  const end = () => { if (y0 !== null && d >= 70) reload(); y0 = null; d = 0; show(0); }; addEventListener('touchend', end); addEventListener('touchcancel', () => { y0 = null; show(0); });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.bell) act.bell(); });
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' ? (store?.wake?.(), resume()) : pending() && flush());
 addEventListener('online', () => { store?.wake?.(); again = !!sending; resume(); });
 
