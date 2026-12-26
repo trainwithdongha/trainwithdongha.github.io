@@ -107,6 +107,8 @@ button{touch-action:manipulation}.fold{padding:12px 0;gap:4px}.fold .row{flex-wr
 
 .theme{display:flex;align-items:center;gap:12px}.theme .seg{background:light-dark(#ebedf0,#2b2e35)}.theme .seg button{min-width:64px}
 .list:empty{display:none}.extra{display:grid;gap:10px;border-top:2px solid var(--ink);padding-top:16px}.extra>button{justify-self:start}.xr{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.xr .row{flex:none;flex-wrap:nowrap;gap:0}.xr b{display:block}.xr .n{font-size:22px;line-height:1.2}.xr .n em{font-style:normal;color:var(--soft);font-size:.72em;margin-inline:1px 3px}.xf{display:grid;gap:14px;border:1px solid var(--line);border-radius:14px;padding:16px}
+.bell{position:relative;width:46px;padding:0;border:0;background:none;display:grid;place-items:center;margin-block:-8px;margin-right:-10px}.bell svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.bell b{position:absolute;top:3px;right:2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--hot);color:#fff;font-size:12px;line-height:20px;text-align:center}
+.bellbox{border-bottom:1px solid var(--line);padding:20px 0}.bellbox .w{display:grid;gap:12px}.bi{display:grid;grid-template-columns:10px 1fr;gap:12px;align-items:start;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:14px 0;font-weight:400}.bi i{width:9px;height:9px;border-radius:50%;margin-top:8px}.bi b{display:block;font-weight:500;color:var(--soft)}.bi .soft{font-size:14px}.bi.new i{background:var(--hot)}.bi.new b{font-weight:700;color:var(--ink)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
 </head>
 <body>
@@ -383,7 +385,7 @@ const tabs = () => { // 트레이너는 항상, 회원은 트레이너가 공개
 };
 const head = (title, sub, n, total) => `<header><div class="w"><div class="top"><div class="logo">${LOGO}Train with Dongha</div>${!store.live
   ? `<div class="seg"><button data-a="role" data-v="trainer" aria-pressed="${store.role==='trainer'}">트레이너</button><button data-a="role" data-v="member" aria-pressed="${store.role==='member'}">회원</button></div>`
-  : ''}</div>${tabs()}<div class="ttl"><div><h1>${title}</h1><p>${sub}</p></div>${count(n, total)}</div>${total ? `<div id="bar">${plates(n, total)}</div>` : ''}</div></header>`;
+  : ''}${bellBtn()}</div>${tabs()}<div class="ttl"><div><h1>${title}</h1><p>${sub}</p></div>${count(n, total)}</div>${total ? `<div id="bar">${plates(n, total)}</div>` : ''}</div></header>${bellBox()}`;
 const segs = list => list.map(d => `<i${d ? ' style="background:var(--blue)"' : ''}></i>`).join('');
 const themeBox = () => { const v = paint(); return `<div class="theme"><span class="soft">화면</span><div class="seg" role="group" aria-label="화면 밝기">${[['','자동'],['light','밝게'],['dark','어둡게']].map(([k,t]) => `<button type="button" data-a="theme" data-v="${k}" aria-pressed="${v===k}">${t}</button>`).join('')}</div></div>`; };
 const demoNote = () => themeBox() + (store.live ? `<div class="row"><button class="txt" data-a="pw">비밀번호 변경</button><button class="txt" data-a="out">로그아웃</button></div>` : `<p class="soft">예시 회원과 기록으로 움직이는 체험판입니다. 입력한 내용은 이 기기에만 저장됩니다. <button class="txt" data-a="reset">예시 처음으로</button></p>`);
@@ -394,12 +396,37 @@ const comment = w => w.feedback ? `<div class="say"><b>트레이너 코멘트</b
 
 const unsent = w => w.date < today() && w.log && !w.log.submitted && everything(w).some(e => some(w.log.entries[e.id]));
 const seenKey = () => 'training-seen:' + db.me.id;
-function notice(list) { // 한 번에 하나만: 안 보낸 기록 > 새 코멘트 > 놓친 운동
-  const seen = ls.get(seenKey()) || {}, rev = [...list].reverse(), t = today();
-  const u = rev.find(w => unsent(w) && w.date !== ui.date), c = rev.find(w => w.feedback && seen[w.id] !== w.feedback.saved_at && w.date !== ui.date), m = rev.find(w => w.date < t && w.date >= add(t,-3) && !w.log && !free(w) && w.date !== ui.date);
-  const [w, text] = u ? [u, mine(u) ? '운동을 마무리하지 않았어요' : '기록을 아직 안 보냈어요'] : c ? [c, '새 코멘트가 있어요'] : m ? [m, '운동이 남아 있어요'] : [];
-  return w ? `<div class="note"><span>${nice(w.date)} ${text}</span><button data-a="day" data-v="${w.date}">열기</button></div>` : '';
+function notice(list) { // 급한 것만: 안 보낸 기록. 나머지는 알림함에
+  const w = [...list].reverse().find(q => unsent(q) && q.date !== ui.date);
+  return w ? `<div class="note"><span>${nice(w.date)} ${mine(w) ? '운동을 마무리하지 않았어요' : '기록을 아직 안 보냈어요'}</span><button data-a="day" data-v="${w.date}">열기</button></div>` : '';
 }
+// ---------- 알림함: 저장된 프로그램·기록·코멘트로 그때그때 만듦. 읽음 표시와 처음 본 시각만 이 기기에 저장 ----------
+const bellKey = () => 'training-bell:' + db.me.id;
+function feed() {
+  const t = today(), had = ls.get(bellKey()), old = had || {}, now = new Date().toISOString(), out = [], seen = ls.get(seenKey()) || {};
+  const add1 = (k, w, text, at, quiet, done) => out.push({ k, w, text, t:old[k]?.t || at || now, r:!!(done || (old[k] ? old[k].r : !had && quiet)), ...((old[k] ? old[k].h : !had && k[0] === 'w') ? { h:1 } : {}) }); // quiet: 처음 켰을 때 예전 것은 읽은 것으로. h: 그 전부터 있던 운동은 목록에서 뺌
+  if (db.me.role === 'trainer') {
+    const names = new Map(db.members.map(m => [m.id, m.name]));
+    for (const w of db.workouts) {
+      const l = w.log, name = names.get(w.member_id); if (!l || !name || w.date < add(t,-60)) continue;
+      if (l.submitted) add1(`s:${w.id}:${Date.parse(l.saved_at)}`, w, l.effort === EFFORT[3] ? `${name}님이 통증이 있었다고 했어요` : `${name}님이 기록을 보냈어요`, l.saved_at, false, !waiting(w));
+      if (l.entries._e) add1(`e:${w.id}:${Date.parse(l.saved_at)}`, w, `${name}님이 보낸 기록을 고쳤어요`, '', true);
+      if (!l.submitted) for (const x of extras(w)) add1('x:' + x.id, w, `${name}님이 따로 한 운동을 적었어요: ${x.name}`, x.at ? new Date(x.at).toISOString() : '', true);
+    }
+  } else for (const w of of(db.me.id)) {
+    if (w.feedback && w.date >= add(t,-60)) add1(`f:${w.id}:${Date.parse(w.feedback.saved_at)}`, w, '코멘트가 달렸어요', w.feedback.saved_at, seen[w.id] === w.feedback.saved_at || w.date < add(t,-14));
+    if (unsent(w)) add1('u:' + w.id, w, '기록을 아직 안 보냈어요', w.date + 'T14:59:00Z', false);
+    else if (!free(w) && w.date < t && w.date >= add(t,-3) && !w.log) add1('m:' + w.id, w, '운동이 남아 있어요', w.date + 'T14:59:00Z', false);
+    if (!free(w) && (w.date >= t || w.log && w.date >= add(t,-7))) add1('w:' + w.id, w, '새 운동이 올라왔어요', '', true);
+  }
+  out.sort((a,b) => Date.parse(b.t) - Date.parse(a.t) || a.w.date.localeCompare(b.w.date));
+  ls.set(bellKey(), Object.fromEntries(out.slice(0, 300).map(x => [x.k, { t:x.t, r:x.r, h:x.h }])));
+  return out;
+}
+function readBell(pick) { const all = feed(); ls.set(bellKey(), Object.fromEntries(all.slice(0, 300).map(x => [x.k, { t:x.t, r:x.r || pick(x), h:x.h }]))); }
+const bellOn = () => db && !['edit','ask'].includes(ui.view);
+const bellBtn = () => { if (!bellOn()) return ''; const n = feed().filter(x => !x.r).length; return `<button class="bell" data-a="bell" aria-expanded="${!!ui.bell}" aria-label="알림함${n ? `, 새 알림 ${n}개` : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7z"/><path d="M10 20.500a2.200 2.200 0 0 0 4 0"/></svg>${n ? `<b>${n > 99 ? '99+' : n}</b>` : ''}</button>`; };
+const bellBox = () => { if (!ui.bell || !bellOn()) return ''; const l = feed().filter(x => !x.h).slice(0, 30); return `<section class="bellbox" aria-label="알림함"><div class="w"><div class="row sp"><h2>알림함</h2><span class="row">${l.some(x => !x.r) ? '<button class="txt" data-a="bellall">모두 읽음</button>' : ''}<button class="txt" data-a="bell">닫기</button></span></div>${l.length ? `<div class="list">${l.map(x => `<button class="bi ${x.r ? '' : 'new'}" data-a="bellgo" data-v="${x.w.id}"><i></i><span><b>${esc(x.text)}</b><span class="soft">${nice(x.w.date)} ${esc(x.w.title)}</span></span>${x.r ? '' : '<span class="sr">새 알림</span>'}</button>`).join('')}</div>` : '<div class="empty">아직 알림이 없습니다.</div>'}</div></section>`; };
 const addRow = () => `<div class="row"><button class="pri" data-a="new">${nice(ui.date)}에 추가</button><button data-a="copyweek">지난주에서 복사해 오기</button></div>`;
 const toolRow = w => `<div class="row"><button data-a="edit" data-v="${w.id}">수정</button><button data-a="dup" data-v="${w.id}">복사해서 새로 만들기</button><button class="txt del" data-a="del" data-v="${w.id}">삭제</button></div>`;
 function memberView() {
@@ -408,7 +435,7 @@ function memberView() {
   const recent = list.filter(w => w.feedback && w.date !== ui.date).sort((a,b)=>b.feedback.saved_at.localeCompare(a.feedback.saved_at))[0];
   const self = db.me.role === 'trainer', top = notice(list), seen = ls.get(seenKey()) || {};
   for (const w of now) if (w.feedback) seen[w.id] = w.feedback.saved_at;
-  ls.set(seenKey(), seen);
+  ls.set(seenKey(), seen); readBell(x => now.includes(x.w)); // 화면에서 본 날의 알림은 읽은 것으로
   return head(ui.date===today() ? self ? '내 오늘 운동' : `${esc(db.me.name)}님, 오늘 운동` : nice(ui.date), now.length ? now.map(w=>esc(w.title)).join(', ') : '예정된 운동이 없습니다', n, exs.length) +
   `<div class="stick"><div class="w"><div class="segs" id="segs">${segs(exs)}</div><span id="sync" role="status"></span></div></div>
   <main class="w">${self?draftNote():''}${top}${days(list)}${self?addRow():''}${now.some(w => w.exercises.some(weighed)) ? `<div class="theme"><span class="soft">${ui.date === today() ? '오늘' : '이날'} 쓰는 단위</span><div class="seg" role="group" aria-label="무게 단위">${[['','원래대로'],['kg','kg'],['lb','lb']].map(([k,t]) => `<button data-a="dayunit" data-v="${k}" aria-pressed="${dayUnit(ui.date) === k}">${t}</button>`).join('')}</div></div>` : ''}${now.map(w => { const l = w.log, out = !!box[w.id]?.submitted;
@@ -587,6 +614,7 @@ const read = e => { const h = e.target.closest?.('.hit'); if (!h) return; const 
 for (const k of ['pointerover','click','focusin']) document.addEventListener(k, read);
 function detailView() {
   const p = db.members.find(x=>x.id===ui.member), list = of(p.id), now = list.filter(w=>w.date===ui.date), m = monday(ui.date), wk = list.filter(w=>!free(w)&&w.date>=m&&w.date<=add(m,6)), n = wk.filter(w=>w.log?.submitted).length;
+  readBell(x => now.includes(x.w));
   return head(esc(p.name), wk.length ? '이 주 운동 완료' : '이 주에는 프로그램이 없습니다', n, wk.length) +
   `<main class="w"><div class="row sp"><button data-a="home">회원 목록</button></div><div class="row two"><button data-a="sub" data-v="stats">변화 보기</button><button data-a="sub" data-v="best">최고 기록</button></div><div class="row"><button class="txt" data-a="rename">이름 바꾸기</button>${store.live && db.maxes ? '<button class="txt" data-a="newpw">비밀번호 새로 정하기</button>' : ''}</div>${db.canActive?`<div class="row sp"><span>${live(p)?'현재 운동 중인 회원':'쉬고 있는 회원'}</span>${sw('active', p.id, live(p), live(p)?'활성':'비활성', '활성 회원')}</div>`:''}${weekNav()}${days(list)}
   ${addRow()}
@@ -826,7 +854,7 @@ function draw(top) {
   $('#app').innerHTML = !db ? loginView() : ui.view==='ask' ? askView(ui.ask) : db.me.role==='member' ? (ui.tab==='coach' && db.coach ? coachView() : ui.tab==='stats' ? statsView(db.me.id) : ui.tab==='best' && db.maxes ? bestView(db.me.id) : memberView()) : ui.view==='edit' ? editView() : ui.view==='mine' ? memberView() : ui.view==='share' ? shareView() : ui.view==='stats' ? statsView(sid()) : ui.view==='best' ? bestView(sid()) : ui.view==='detail' ? detailView() : homeView();
   sync(); if (top) scrollTo(0,0);
 }
-const go = (view, top=true) => { ui.view = view; draw(top); };
+const go = (view, top=true) => { ui.view = view; ui.bell = false; draw(top); };
 const blank = () => ({ id:uid(), name:'', sets:'3', reps:'10', weight:'', video:'', tip:'' });
 const strip = ({id,member_id,date,title,note,exercises}) => ({id,member_id,date,title,note,exercises});
 const clone = (w, date) => ({...strip(copy(w)), id:uid(), date, exercises:w.exercises.map(e=>({...copy(e),id:uid()}))});
@@ -855,7 +883,14 @@ function nextDay() { // 나눈 여러 날을 하루씩 확인하고 저장
 // ---------- 동작 ----------
 const act = {
   async role(v) { await queue; await flush(); store.role = v; Object.assign(ui, { view:'home', tab:'home', member:null, date:today() }); await refresh(true); scrollTo(0,0); },
-  async reset() { await queue; await flush(); store.data = sample(); store.keep(); for (const k of ['training-draft','training-seen:a','training-fb:t','training-outbox:a','training-outbox:t','training-seen:t']) ls.set(k); box = {}; Object.assign(ui, { view:'home', tab:'home', member:null, date:today(), drafts:{} }); await refresh(true); say('예시를 처음 상태로 되돌렸습니다'); },
+  async reset() { await queue; await flush(); store.data = sample(); store.keep(); for (const k of ['training-draft','training-seen:a','training-bell:a','training-bell:t','training-fb:t','training-outbox:a','training-outbox:t','training-seen:t']) ls.set(k); box = {}; Object.assign(ui, { view:'home', tab:'home', member:null, date:today(), drafts:{} }); await refresh(true); say('예시를 처음 상태로 되돌렸습니다'); },
+  bell() { ui.bell = !ui.bell; draw(); },
+  bellall() { readBell(() => true); draw(); },
+  bellgo(v, b) {
+    if (ui.form && formList().length && !sure(b, '저장 안 하고 이동')) return;
+    const w = get(v); if (!w) return; readBell(x => x.w === w);
+    Object.assign(ui, { tab:'home', sub:'', form:null, pick:'', lift:'', date:w.date, member:db.me.role === 'trainer' ? w.member_id : null }); go(db.me.role === 'trainer' ? 'detail' : 'home');
+  },
   day(v) { ui.date = v; draw(); },
   tab(v, b) {
     if (ui.view === 'edit' && ui.dirty && !sure(b, '저장 안 하고 이동')) return;
