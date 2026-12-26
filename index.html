@@ -6,6 +6,12 @@
 <meta name="claude:search" content="트레이너가 회원별 운동 프로그램을 올리고, 회원이 세트·횟수·무게를 기록하고, 트레이너가 코멘트를 남기는 운동 일지 앱입니다. 주간 일정, 목표와 실제 비교, 지난주 복사 기능이 있고, 밝은 상단에 완료할 때마다 푸른 원판이 끼워지는 바벨 그림이 있습니다. PT 회원관리, 운동일지, workout log, coaching app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3f4f6">
+<script>
+// 화면 밝기: 이 기기에 저장한 값이 있으면 그대로, 없으면(자동) 휴대폰 설정을 따름. 깜빡이지 않게 먼저 실행
+const night = matchMedia('(prefers-color-scheme: dark)');
+function paint() { let v = null; try { v = JSON.parse(localStorage.getItem('training-theme')); } catch {} v = v === 'light' || v === 'dark' ? v : ''; const root = document.documentElement; v ? root.dataset.theme = v : delete root.dataset.theme; document.querySelector('meta[name=theme-color]').content = (v ? v === 'dark' : night.matches) ? '#1c1e23' : '#f3f4f6'; return v; }
+paint(); night.addEventListener?.('change', paint);
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
@@ -99,6 +105,7 @@ button{touch-action:manipulation}.fold{padding:12px 0;gap:4px}.fold .row{flex-wr
 .dock{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:var(--bg)}.dock .pri{flex:1;min-height:52px}.dock .pri:disabled{opacity:.45}
 .form .when{grid-template-columns:auto minmax(0,190px)}.fr{display:grid;grid-template-columns:minmax(0,1fr) 96px 72px;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.fr b{display:block;font-size:17px}.fr .soft{font-size:14px}.fr [data-b=v]{font-size:22px;font-weight:700;text-align:right;min-height:52px}.fr select{min-height:52px;padding-inline:8px}.fr .check{grid-column:1/-1}.fr .check:empty{display:none}.fr.on [data-b=v]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
 
+.theme{display:flex;align-items:center;gap:12px}.theme .seg{background:light-dark(#ebedf0,#2b2e35)}.theme .seg button{min-width:64px}
 </style>
 </head>
 <body>
@@ -361,7 +368,8 @@ const head = (title, sub, n, total) => `<header><div class="w"><div class="top">
   ? `<div class="seg"><button data-a="role" data-v="trainer" aria-pressed="${store.role==='trainer'}">트레이너</button><button data-a="role" data-v="member" aria-pressed="${store.role==='member'}">회원</button></div>`
   : ''}</div>${tabs()}<div class="ttl"><div><h1>${title}</h1><p>${sub}</p></div>${count(n, total)}</div>${total ? `<div id="bar">${plates(n, total)}</div>` : ''}</div></header>`;
 const segs = list => list.map(d => `<i${d ? ' style="background:var(--blue)"' : ''}></i>`).join('');
-const demoNote = () => store.live ? `<div class="row"><button class="txt" data-a="pw">비밀번호 변경</button><button class="txt" data-a="out">로그아웃</button></div>` : `<p class="soft">예시 회원과 기록으로 움직이는 체험판입니다. 입력한 내용은 이 기기에만 저장됩니다. <button class="txt" data-a="reset">예시 처음으로</button></p>`;
+const themeBox = () => { const v = paint(); return `<div class="theme"><span class="soft">화면</span><div class="seg" role="group" aria-label="화면 밝기">${[['','자동'],['light','밝게'],['dark','어둡게']].map(([k,t]) => `<button type="button" data-a="theme" data-v="${k}" aria-pressed="${v===k}">${t}</button>`).join('')}</div></div>`; };
+const demoNote = () => themeBox() + (store.live ? `<div class="row"><button class="txt" data-a="pw">비밀번호 변경</button><button class="txt" data-a="out">로그아웃</button></div>` : `<p class="soft">예시 회원과 기록으로 움직이는 체험판입니다. 입력한 내용은 이 기기에만 저장됩니다. <button class="txt" data-a="reset">예시 처음으로</button></p>`);
 const weekNav = () => { const m = monday(ui.date); return `<div class="row sp wk"><button data-a="day" data-v="${add(ui.date,-7)}" aria-label="이전 주">‹</button><b>${nice(m).replace(/ \(.*/,'')} ~ ${nice(add(m,6)).replace(/ \(.*/,'')}</b><button data-a="day" data-v="${add(ui.date,7)}" aria-label="다음 주">›</button></div>`; };
 const days = list => { const m = monday(ui.date); return `<div class="days">${[...Array(7)].map((_,i) => { const d = add(m,i), ws = list.filter(w=>w.date===d), done = ws.length && ws.every(w=>w.log?.submitted);
   return `<button data-a="day" data-v="${d}" aria-pressed="${d===ui.date}" aria-label="${nice(d)}${ws.length?(done?' 완료':' 운동 있음'):''}"><small>${d===today()?'오늘':DOW[(i+1)%7]}</small><span class="n">${day(d).getDate()}</span><i class="${ws.length?(done?'d':'p'):''}"></i></button>`; }).join('')}</div>`; };
@@ -777,7 +785,7 @@ const pinBox = (id, show, auto) => `<span class="pin"><input id="${id}" data-pin
 function pinned(t) { t.value = t.value.normalize('NFKC').replace(/\D/g, '').slice(0, 6); const v = t.value; [...t.nextElementSibling.children].forEach((q,i) => { q.textContent = i < v.length ? (t.dataset.pin ? v[i] : '●') : ''; q.className = i === Math.min(v.length, 5) ? 'at' : ''; }); }
 const wordy = () => ls.get('training-login') === 'word'; // 이 기기에서 문자 비밀번호로 로그인(트레이너)
 const pwHelp = () => ui.bad ? '이메일 또는 비밀번호가 맞지 않습니다. 회원 비밀번호는 생년월일 6자리입니다. 예: 1990년 1월 2일이면 900102. 그래도 안 되면 트레이너에게 알려 주세요.' : '비밀번호를 잊었다면 트레이너에게 알려 주세요. 바로 새로 정해 드립니다.';
-const loginView = () => head('오늘 운동을 시작할까요?', '트레이너에게 받은 계정으로 로그인하세요').replace('</div></header>', `<div id="bar">${plates(6,6)}</div></div></header>`) + `<main class="w"><form id="login" class="card box"><label>이메일<input id="email" type="email" autocomplete="username" required></label><label>${wordy() ? '비밀번호<input id="pass" type="password" autocomplete="current-password" required>' : `비밀번호 숫자 6자리${pinBox('pass', false, 'current-password')}`}</label><button class="pri">로그인</button><p class="${ui.bad ? 'check' : 'soft'}" id="pwhelp" role="status">${pwHelp()}</p><button type="button" class="txt" data-a="wordy">${wordy() ? '회원 로그인 (숫자 6자리)' : '트레이너 로그인 (문자 비밀번호)'}</button></form></main>`;
+const loginView = () => head('오늘 운동을 시작할까요?', '트레이너에게 받은 계정으로 로그인하세요').replace('</div></header>', `<div id="bar">${plates(6,6)}</div></div></header>`) + `<main class="w"><form id="login" class="card box"><label>이메일<input id="email" type="email" autocomplete="username" required></label><label>${wordy() ? '비밀번호<input id="pass" type="password" autocomplete="current-password" required>' : `비밀번호 숫자 6자리${pinBox('pass', false, 'current-password')}`}</label><button class="pri">로그인</button><p class="${ui.bad ? 'check' : 'soft'}" id="pwhelp" role="status">${pwHelp()}</p><button type="button" class="txt" data-a="wordy">${wordy() ? '회원 로그인 (숫자 6자리)' : '트레이너 로그인 (문자 비밀번호)'}</button></form>${themeBox()}</main>`;
 const askView = a => head(a.title, a.sub) + `<main class="w"><form id="ask" class="card box"><label>${a.label}${a.pin ? pinBox('askv', true, 'off') : `<input id="askv" type="${a.type}" value="${esc(a.value||'')}" minlength="${a.min}" maxlength="${a.max||72}" ${a.type==='password'?'autocomplete="new-password"':'autocomplete="off"'} ${a.attr||''} required>`}</label>${a.hint?`<p class="soft">${a.hint}</p>`:''}<div class="row"><button class="pri">저장</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
 
 const sure = (b, text) => b.dataset.sure ? true : (() => { const old = b.innerHTML; b.dataset.sure = 1; b.textContent = text; setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sure; b.innerHTML = old; } }, 4000); return false; })(); // 4초 안에 한 번 더 눌러야 실행
@@ -906,6 +914,7 @@ const act = {
   up(v) { const x = ui.edit.exercises; [x[v-1], x[v]] = [x[v], x[v-1]]; keepDraft(); draw(); },
   cancel(_, b) { if (ui.view==='edit') { if (ui.dirty && !sure(b, ui.next.length ? `남은 ${ui.next.length + 1}일을 버리고 나가기` : '저장하지 않고 나가기')) return; if (ui.dirty) ls.set('training-draft'); } ui.edit = null; ui.dirty = false; go(base()); },
   rename() { const p = db.members.find(m=>m.id===ui.member); ui.ask = { title:'이름 바꾸기', sub:'회원 화면에도 이 이름이 보입니다', label:'이름', type:'text', value:p.name, min:1, max:40, async run(v) { if (await save(() => store.rename(p.id, v), '이름을 바꿨습니다')) { p.name = v; return true; } } }; go('ask'); },
+  theme(v, b) { if (!ls.set('training-theme', v || null)) say('이 브라우저에서는 저장되지 않습니다'); paint(); b.parentNode.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); }, // 다시 그리지 않아 적던 내용이 그대로 남음
   wordy() { const v = $('#email').value; ls.set('training-login', wordy() ? null : 'word'); ui.bad = false; draw(); $('#email').value = v; $(v ? '#pass' : '#email').focus(); },
   newpw() { const p = db.members.find(m=>m.id===ui.member); ui.ask = { title:'비밀번호 새로 정하기', sub:`${esc(p.name)}님의 비밀번호를 바꿉니다`, label:'생년월일 6자리', pin:true, hint:'1990년 1월 2일이면 900102입니다. 저장하면 예전 비밀번호로는 로그인할 수 없습니다. 이미 로그인된 휴대폰은 그대로 쓸 수 있습니다.', async run(v) { return save(() => store.setPassword(p.id, v), '비밀번호를 바꿨습니다. 회원에게 알려 주세요'); } }; go('ask'); },
   lift(v) { ui.lift = ui.lift === v ? '' : v; ui.pc = 100; draw(); },
