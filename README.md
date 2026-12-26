@@ -6,7 +6,7 @@
 ## 실제 운영 설정
 
 1. [Supabase](https://supabase.com)에서 무료 프로젝트를 만듭니다.
-2. **SQL Editor**에 `schema.sql` 전체를 붙여 넣고 한 번 실행합니다. 이어서 `share.sql`도 한 번 실행합니다(트레이너 운동 공개 기능).
+2. **SQL Editor**에 `schema.sql` 전체를 붙여 넣고 한 번 실행합니다. 이어서 `share.sql`(내 운동 공개)과 `active.sql`(활성·비활성 회원)도 한 번씩 실행합니다.
 3. **Authentication** 설정에서 새 사용자의 직접 가입(sign up)을 끕니다.
 4. **Authentication > Users**에서 본인과 회원 계정을 이메일·임시 비밀번호로 만듭니다(이메일 자동 확인 선택).
 5. `schema.sql` 맨 아래의 트레이너 지정 문장에서 이메일을 본인 것으로 바꿔 실행합니다.
