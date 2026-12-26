@@ -75,6 +75,10 @@ label,label>*{min-width:0}input[type=date]{-webkit-appearance:none;appearance:no
 .sw{border:0;background:none;padding:0;min-height:48px;display:flex;align-items:center;gap:10px;flex:none;font-weight:500;color:var(--soft)}.sw i{width:52px;height:32px;border-radius:16px;background:light-dark(#8a8d95,#5a5d66);position:relative;transition:background .15s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true]{color:var(--ink)}.sw[aria-checked=true] i{background:#2c8a4b}.sw[aria-checked=true] i::after{transform:translateX(20px)}@media(prefers-reduced-motion:reduce){.sw i,.sw i::after{transition:none}}
 .ticks{display:flex;flex-wrap:wrap;gap:8px}.ticks:empty{display:none}.ticks input{width:44px;height:44px;min-height:0;padding:0}.ticks input::after{content:attr(data-n);font:600 18px/1 "Barlow Condensed",sans-serif;color:var(--soft)}.ticks input:checked{background:var(--hot);border-color:var(--hot)}.ticks input:checked::after{color:#fff}
 .mem .av.off{background:light-dark(#8a8d95,#5a5d66);color:#fff}
+button{touch-action:manipulation}.fold{padding:12px 0;gap:4px}.fold .row{flex-wrap:nowrap}.fold b{min-width:0;overflow-wrap:anywhere;font-weight:700}.fold .n{font-size:22px;line-height:1.2}.fold .n em{font-style:normal;color:var(--soft);font-size:.72em;margin-inline:1px 3px}.fold p{margin:0}
+.step{display:flex;align-items:center;gap:6px;flex:none}.step button{width:46px;padding:0;font-size:22px}.step .n{min-width:62px;max-width:104px;text-align:center}
+.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.was:empty{display:none}.was{margin:0}#chips p{margin:0 0 8px}.past,.past .list{display:grid;gap:8px;min-width:0}.past .list{gap:0}.past p{margin:0}
+.pick{display:grid;gap:2px;text-align:left;justify-items:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;min-width:0;white-space:normal}.pick>*{max-width:100%}
 </style>
 </head>
 <body>
@@ -198,7 +202,7 @@ const cloud = sb => ({
 // ---------- 상태 ----------
 let store, db = null, queue = Promise.resolve(), timer, seq = 0; // seq: 입력·저장이 있을 때마다 증가
 const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
-const ui = { view:'home', member:null, date:today(), edit:null, drafts:{}, dirty:false, per:new Set(), tab:'home' };
+const ui = { view:'home', member:null, date:today(), edit:null, drafts:{}, dirty:false, open:new Set(), auto:{}, past:false, per:new Set(), tab:'home' };
 let seenDay = today();
 const get = id => db.workouts.find(w => w.id === id);
 const live = p => p.active !== false; // 비활성 회원
@@ -207,8 +211,9 @@ const mine = w => db.me.role === 'trainer' && w.member_id === db.me.id; // 트�
 const who = () => ui.tab === 'mine' ? db.me.id : ui.member;
 const base = () => ['mine','share'].includes(ui.tab) ? ui.tab : ui.member ? 'detail' : 'home';
 const waiting = w => !mine(w) && w.log?.submitted && (!w.feedback || Date.parse(w.log.saved_at) > Date.parse(w.feedback.saved_at));
+const norm = v => v.replace(/\s/g, '').toLowerCase();
 const last = (member, name, before) => { // 같은 운동의 직전 완료 기록
-  for (const w of of(member).reverse()) if (w.date < before) for (const e of w.exercises) if (e.name === name && some(w.log?.entries[e.id])) return did(w.log.entries[e.id]);
+  for (const w of of(member).reverse()) if (w.date < before) for (const e of w.exercises) if (norm(e.name) === norm(name) && some(w.log?.entries[e.id])) return did(w.log.entries[e.id]);
 };
 function say(text) { clearTimeout(timer); $('#st').textContent = text; timer = setTimeout(() => $('#st').textContent = '', 2600); }
 function save(fn, done = '저장했습니다') { // 트레이너 저장: 성공해야 다음 화면으로 넘어감
@@ -374,20 +379,62 @@ function detailView() {
     ${toolRow(w)}</section>`; }).join('') || `<div class="empty">${nice(ui.date)}에는 프로그램이 없습니다.</div>`}${demoNote()}</main>`;
 }
 
+// 전에 쓴 같은 운동의 처방. 다른 사람 것이면 무게와 주의점은 가져오지 않음
+const PLAN = ['sets','reps','weight','video','tip'];
+const sign = x => JSON.stringify([...PLAN.map(k => x[k] || ''), x.rows || 0]);
+const borrow = e => ({ sets:flat(e).sets, reps:e.rows?.length ? e.rows[0].reps : e.reps, weight:'', video:e.video || '', tip:'' });
+const own = e => ({ ...Object.fromEntries(PLAN.map(k => [k, e[k] || ''])), ...(e.rows ? { rows:copy(e.rows) } : {}) });
+function recall(member, name, skip) {
+  const hit = ws => { for (const w of ws) for (const e of w.exercises) if (e.id !== skip && norm(e.name) === norm(name)) return e; };
+  const e = hit(of(member).reverse()); if (e) return own(e);
+  const o = hit([...db.workouts].sort((a,b) => b.date.localeCompare(a.date))); return o ? borrow(o) : null;
+}
+const untouched = x => sign(x) === sign(blank()) || sign(x) === ui.auto[x.id]; // 직접 고친 값이 없는 운동
+function fill(x, plan) { delete x.rows; Object.assign(x, plan || own(blank())); ui.auto[x.id] = sign(x); }
+const badUrl = v => { try { return !!v && !new URL(v); } catch { return true; } };
+const loads = x => x.rows ? x.rows.map(q => q.weight) : [x.weight];
+const setsBox = (e,i) => e.rows ? setRows(e.rows, 'data-k') + `<div class="row"><button type="button" data-a="radd" data-v="${i}">세트 추가</button><button type="button" class="txt" data-a="rcut" data-v="${i}">마지막 세트 빼기</button><button type="button" class="txt" data-a="rsame" data-v="${i}">모두 같게</button></div>`
+  : `<div class="nums"><label>세트<input id="s${e.id}" data-k="sets" inputmode="numeric" maxlength="20" value="${esc(e.sets)}"></label><label>횟수·시간<input id="r${e.id}" data-k="reps" maxlength="20" value="${esc(e.reps)}"></label><label>무게(kg)<input id="k${e.id}" data-k="weight" inputmode="decimal" maxlength="20" value="${esc(e.weight)}"></label></div><button type="button" class="txt" data-a="rper" data-v="${i}">세트마다 다르게</button>`;
+const kg = x => big({ weight:flat(x).weight }).replace(/(\d)\/(?=\d)/g, '$1/<wbr>'); // 숫자 중간이 아니라 / 뒤에서만 줄바꿈
+const lastText = e => (p => p ? `지난 실제 ${esc(amount(p))}` : '')(e.name.trim() && last(ui.edit.member_id, e.name, ui.edit.date));
+function planCard(e, i, n) {
+  if (!e.name.trim() || badUrl(e.video)) ui.open.add(e.id); // 빈 필수 칸이 접힌 채 숨지 않게 함
+  if (!ui.open.has(e.id)) {
+    const f = flat(e), step = loads(e).every(num);
+    return `<div class="ex fold" data-i="${i}"><div class="row sp"><b>${esc(e.name)}</b><button type="button" class="txt" data-a="unfold" data-v="${e.id}" aria-label="${esc(e.name)} 수정">수정</button></div>
+      <div class="row sp"><span class="n">${big({ sets:f.sets, reps:f.reps, weight:step ? '' : f.weight })}</span>${step ? `<span class="step"><button type="button" data-a="step" data-v="${i}" data-d="-2.5" aria-label="${esc(e.name)} 무게 2.5kg 내리기">−</button><span class="n" role="status">${kg(e)}</span><button type="button" data-a="step" data-v="${i}" data-d="2.5" aria-label="${esc(e.name)} 무게 2.5kg 올리기">+</button></span>` : ''}</div>
+      ${lastText(e) ? `<p class="soft">${lastText(e)}</p>` : ''}${e.tip ? `<p class="soft cut">신경 쓸 점: ${esc(e.tip)}</p>` : ''}</div>`;
+  }
+  return `<div class="ex" data-i="${i}"><label>운동 ${i+1}<input id="n${e.id}" data-k="name" list="names" maxlength="60" autocomplete="off" value="${esc(e.name)}" required></label><div class="sets">${setsBox(e,i)}</div><p class="soft was">${lastText(e)}</p>
+    <label>신경 쓸 점 (선택)<textarea id="t${e.id}" class="sm" data-k="tip" maxlength="500" placeholder="예: 무릎이 안으로 모이지 않게">${esc(e.tip)}</textarea></label><label>영상 링크 (선택)<input id="v${e.id}" data-k="video" type="url" value="${esc(e.video)}" placeholder="https://"></label>
+    <div class="row sp"><div class="row"><button type="button" data-a="fold" data-v="${e.id}">접기</button><button type="button" data-a="up" data-v="${i}" ${i?'':'disabled'}>위로</button></div><button type="button" class="txt del" data-a="rm" data-v="${i}" ${n>1?'':'disabled'}>빼기</button></div></div>`;
+}
+function recentNames() { // 이 회원이 최근에 한 운동부터, 모자라면 다른 사람 것
+  const have = new Set(ui.edit.exercises.map(e => norm(e.name))), out = [];
+  for (const w of [...of(ui.edit.member_id).reverse(), ...[...db.workouts].sort((a,b) => b.date.localeCompare(a.date))]) for (const e of w.exercises) { const k = norm(e.name); if (!have.has(k)) { have.add(k); out.push(e.name); } if (out.length === 12) return out; }
+  return out;
+}
+function pastList() { // 구성이 같은 프로그램은 가장 최근 것 하나만
+  const m = ui.edit.member_id, seen = new Set();
+  return [...db.workouts].filter(w => w.id !== ui.edit.id && w.exercises.length).sort((a,b) => (b.member_id === m) - (a.member_id === m) || b.date.localeCompare(a.date))
+    .filter(w => { const k = (w.member_id === m) + norm(w.title) + w.exercises.map(e => norm(e.name)).join(); return !seen.has(k) && seen.add(k); }).slice(0, 20);
+}
+const owner = w => w.member_id === ui.edit.member_id ? '' : w.member_id === db.me.id ? '내 운동, ' : `${db.members.find(m => m.id === w.member_id)?.name || '다른 회원'}, `;
+const pastBox = () => { const l = pastList(); return !l.length ? '' : `<div class="past"><button type="button" data-a="past" aria-expanded="${!!ui.past}">${ui.past ? '지난 프로그램 닫기' : '지난 프로그램 불러오기'}</button>${ui.past ? `<div class="list">${l.map(w => `<button type="button" class="pick" data-a="load" data-v="${w.id}"><b>${esc(w.title)}</b><span class="soft">${esc(owner(w))}${nice(w.date)}</span><span class="soft cut">${esc(w.exercises.map(e => e.name).join(', '))}</span></button>`).join('')}</div><p class="soft">다른 사람 것은 운동, 세트, 횟수, 영상만 가져옵니다. 무게와 메모는 비워 둡니다.</p>` : ''}</div>`; };
 function editView() {
-  const w = ui.edit, names = [...new Set(db.workouts.flatMap(x=>x.exercises.map(e=>e.name)))].sort();
+  const w = ui.edit, names = [...new Set(db.workouts.flatMap(x=>x.exercises.map(e=>e.name)))].sort(), recent = recentNames();
   return head(ui.fresh?'새 프로그램':'프로그램 수정', w.member_id === db.me.id ? db.shares?.length ? `공개한 회원 ${db.shares.length}명도 볼 수 있습니다` : '나만 보는 내 운동입니다' : `${esc(db.members.find(m=>m.id===w.member_id).name)}님에게 보일 내용입니다`) +
   `<main class="w">${get(w.id)?.log?'<div class="note"><span>이미 기록이 있습니다. 고치면 지난 목표도 바뀝니다. 다음 운동을 준비한다면 취소하고 "복사해서 새로 만들기"를 쓰세요.</span></div>':''}<form id="ed" class="card box"><label>날짜<input type="date" id="edate" data-k="date" value="${w.date}" required></label><label>제목<input id="etitle" data-k="title" maxlength="80" value="${esc(w.title)}" placeholder="예: 하체와 코어" required></label><label>전체 메모<textarea id="enote" data-k="note" placeholder="오늘 운동 전체에 대한 안내">${esc(w.note)}</textarea></label>
-  <datalist id="names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
-  ${w.exercises.map((e,i)=>`<div class="ex" data-i="${i}"><label>운동 ${i+1}<input id="n${e.id}" data-k="name" list="names" maxlength="60" value="${esc(e.name)}" required></label>${e.rows ? setRows(e.rows, 'data-k') + `<div class="row"><button type="button" data-a="radd" data-v="${i}">세트 추가</button><button type="button" class="txt" data-a="rcut" data-v="${i}">마지막 세트 빼기</button><button type="button" class="txt" data-a="rsame" data-v="${i}">모두 같게</button></div>`
-    : `<div class="nums"><label>세트<input id="s${e.id}" data-k="sets" inputmode="numeric" maxlength="20" value="${esc(e.sets)}"></label><label>횟수·시간<input id="r${e.id}" data-k="reps" maxlength="20" value="${esc(e.reps)}"></label><label>무게(kg)<input id="k${e.id}" data-k="weight" inputmode="decimal" maxlength="20" value="${esc(e.weight)}"></label></div><button type="button" class="txt" data-a="rper" data-v="${i}">세트마다 다르게</button>`}${(p => p ? `<p class="soft">지난 실제 ${esc(amount(p))}</p>` : '')(last(w.member_id, e.name, w.date))}<label>신경 쓸 점 (선택)<textarea id="t${e.id}" class="sm" data-k="tip" maxlength="500" placeholder="예: 무릎이 안으로 모이지 않게">${esc(e.tip)}</textarea></label><label>영상 링크 (선택)<input id="v${e.id}" data-k="video" type="url" value="${esc(e.video)}" placeholder="https://"></label><div class="row"><button type="button" data-a="up" data-v="${i}" ${i?'':'disabled'}>위로</button><button type="button" class="txt del" data-a="rm" data-v="${i}" ${w.exercises.length>1?'':'disabled'}>빼기</button></div></div>`).join('')}
-  <button type="button" data-a="addex">운동 추가</button><div class="row"><button class="pri">저장</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
+  ${ui.fresh ? pastBox() : ''}<datalist id="names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <div>${w.exercises.map((e,i) => planCard(e, i, w.exercises.length)).join('')}</div>
+  <button type="button" data-a="addex">운동 직접 추가</button>${recent.length ? `<div id="chips"><p class="soft">쓰던 운동을 누르면 바로 추가됩니다</p><div class="row">${recent.map(n => `<button type="button" data-a="chip" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>` : ''}
+  <div class="row"><button type="button" class="pri" data-a="savew">저장</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
 }
 
 const loginView = () => head('오늘 운동을 시작할까요?', '트레이너에게 받은 계정으로 로그인하세요').replace('</div></header>', `<div id="bar">${plates(6,6)}</div></div></header>`) + `<main class="w"><form id="login" class="card box"><label>이메일<input id="email" type="email" autocomplete="username" required></label><label>비밀번호<input id="pass" type="password" autocomplete="current-password" required></label><button class="pri">로그인</button></form></main>`;
 const askView = a => head(a.title, a.sub) + `<main class="w"><form id="ask" class="card box"><label>${a.label}<input id="askv" type="${a.type}" value="${esc(a.value||'')}" minlength="${a.min}" maxlength="${a.max||72}" ${a.type==='password'?'autocomplete="new-password"':''} required></label><div class="row"><button class="pri">저장</button><button type="button" data-a="cancel">취소</button></div></form></main>`;
 
-const sure = (b, text) => b.dataset.sure ? true : (b.dataset.sure = 1, b.textContent = text, false); // 한 번 더 눌러야 실행
+const sure = (b, text) => b.dataset.sure ? true : (() => { const old = b.innerHTML; b.dataset.sure = 1; b.textContent = text; setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sure; b.innerHTML = old; } }, 4000); return false; })(); // 4초 안에 한 번 더 눌러야 실행
 function draw(top) {
   if (ui.tab === 'coach' && db && !db.coach) Object.assign(ui, { tab:'home', date:today() }); // 공개가 꺼지면 내 운동으로
   if (ui.member && db && !db.members.some(m=>m.id===ui.member)) { ui.member = null; ui.view = 'home'; }
@@ -399,7 +446,7 @@ const blank = () => ({ id:uid(), name:'', sets:'3', reps:'10', weight:'', video:
 const strip = ({id,member_id,date,title,note,exercises}) => ({id,member_id,date,title,note,exercises});
 const clone = (w, date) => ({...strip(copy(w)), id:uid(), date, exercises:w.exercises.map(e=>({...copy(e),id:uid()}))});
 const keepDraft = () => { ui.dirty = true; ls.set('training-draft', { w:ui.edit, fresh:ui.fresh }); };
-const openEdit = (w, fresh, dirty = false) => { ui.edit = w; ui.fresh = fresh; ui.dirty = dirty; go('edit'); };
+const openEdit = (w, fresh, dirty = false) => { Object.assign(ui, { edit:w, fresh, dirty, open:new Set(), auto:{}, past:false }); go('edit'); };
 
 // ---------- 동작 ----------
 const act = {
@@ -448,15 +495,37 @@ const act = {
   rsame(v) { const x = ui.edit.exercises[v]; Object.assign(x, { sets:String(x.rows.length), ...x.rows[0] }); delete x.rows; keepDraft(); draw(); },
   radd(v) { const q = ui.edit.exercises[v].rows; q.push({ ...q[q.length-1] }); keepDraft(); draw(); },
   rcut(v) { const q = ui.edit.exercises[v].rows; if (q.length > 1) q.pop(); keepDraft(); draw(); },
-  addex() { ui.edit.exercises.push(blank()); keepDraft(); draw(); [...document.querySelectorAll('[data-k=name]')].pop().focus(); },
+  addex() { const x = blank(); ui.open = new Set([x.id]); ui.edit.exercises.push(x); keepDraft(); draw(); $('#n'+x.id).focus(); },
+  unfold(v) { ui.open.add(v); draw(); },
+  fold(v) { ui.open.delete(v); draw(); if (ui.open.has(v)) say('운동 이름과 영상 링크를 확인해 주세요'); },
+  step(v, b) { const x = ui.edit.exercises[v], f = q => q.weight = String(Math.round(Math.max(0, +q.weight + +b.dataset.d) * 100) / 100); x.rows ? x.rows.forEach(f) : f(x); if (x.rows) Object.assign(x, flat(x)); keepDraft(); b.parentNode.querySelector('.n').innerHTML = kg(x); },
+  chip(v) { // 버튼이 손가락 밑에서 밀리지 않도록 늘어난 만큼 화면을 내림
+    const y = $('#chips').getBoundingClientRect().top, x = { ...blank(), name:v }; fill(x, recall(ui.edit.member_id, v, x.id));
+    ui.edit.exercises = [...ui.edit.exercises.filter(e => e.name.trim() || !untouched(e)), x]; keepDraft(); draw(); const c = $('#chips'); if (c) scrollBy(0, c.getBoundingClientRect().top - y); say(`${v} 추가`);
+  },
+  past() { ui.past = !ui.past; draw(); },
+  load(v, b) {
+    const w = get(v), e = ui.edit, mineToo = w.member_id === e.member_id;
+    if (e.exercises.some(x => x.name.trim()) && !sure(b, '지금 적은 운동이 바뀝니다. 한 번 더 누르면 불러옴')) return;
+    e.exercises = w.exercises.map(q => { const x = { ...blank(), name:q.name }; fill(x, mineToo ? own(q) : borrow(q)); return x; });
+    e.title = w.title; e.note = mineToo ? w.note : ''; ui.open = new Set(); ui.past = false; keepDraft(); draw(true); say('불러왔습니다. 저장해야 보입니다');
+  },
+  async savew(_, b) {
+    const f = $('#ed'); if (!f.reportValidity()) return;
+    const w = copy(ui.edit); w.title = w.title.trim(); w.exercises.forEach(x => { x.name = x.name.trim(); x.tip = (x.tip || '').trim(); if (x.rows) Object.assign(x, flat(x)); });
+    if (!w.title || w.exercises.some(x=>!x.name)) return say('제목과 운동 이름을 입력해 주세요');
+    b.disabled = true;
+    if (await save(() => store.saveWorkouts([w]), '프로그램을 저장했습니다')) { const o = get(w.id); if (o) Object.assign(o, w); else db.workouts.push({...w, log:null, feedback:null}); ui.date = w.date; ui.edit = null; ui.dirty = false; ls.set('training-draft'); go(base()); } else b.disabled = false;
+  },
   rm(v, b) { if (ui.edit.exercises[v].name && !sure(b, '한 번 더 누르면 뺌')) return; ui.edit.exercises.splice(+v, 1); keepDraft(); draw(); },
   up(v) { const x = ui.edit.exercises; [x[v-1], x[v]] = [x[v], x[v-1]]; keepDraft(); draw(); },
   cancel(_, b) { if (ui.view==='edit') { if (ui.dirty && !sure(b, '저장하지 않고 나가기')) return; if (ui.dirty) ls.set('training-draft'); } ui.edit = null; ui.dirty = false; go(base()); },
   rename() { const p = db.members.find(m=>m.id===ui.member); ui.ask = { title:'이름 바꾸기', sub:'회원 화면에도 이 이름이 보입니다', label:'이름', type:'text', value:p.name, min:1, max:40, async run(v) { if (await save(() => store.rename(p.id, v), '이름을 바꿨습니다')) { p.name = v; return true; } } }; go('ask'); },
   pw() { ui.ask = { title:'비밀번호 변경', sub:'8자 이상으로 정해 주세요', label:'새 비밀번호', type:'password', min:8, async run(v) { const { error } = await store.sb.auth.updateUser({ password:v }); say(error ? '바꾸지 못했습니다. 다른 비밀번호로 해보거나 다시 로그인해 주세요.' : '비밀번호를 바꿨습니다'); return !error; } }; go('ask'); },
   async out(_, b) {
+    const yes = b.dataset.sure; // 저장을 다시 시도하는 동안 확인 문구가 풀려도 두 번째 누름을 인정
     await queue; await flush();
-    if (Object.keys(box).length && !sure(b, '저장 안 된 기록을 지우고 로그아웃')) return;
+    if (Object.keys(box).length && !yes && !sure(b, '저장 안 된 기록을 지우고 로그아웃')) return;
     box = {}; keepBox(); boxOf = null; ls.set('training-draft'); await store.sb.auth.signOut({ scope:'local' }); db = null; seq++; Object.assign(ui, { view:'home', tab:'home', member:null, edit:null, drafts:{}, date:today() }); draw(true); },
   async export() { let all; try { all = await store.all(); } catch (e) { console.error(e); return say('내려받지 못했습니다. 다시 시도해 주세요.'); } const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify({ saved:today(), members:db.members, workouts:all }, null, 1)], { type:'application/json' })); a.href = u; a.download = `train-with-dongha-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
 };
@@ -467,11 +536,19 @@ document.addEventListener('input', e => {
   if (k) { const i = t.closest('[data-i]')?.dataset.i; if (t.dataset.s) ui.edit.exercises[i].rows[t.dataset.s][k === 'rr' ? 'reps' : 'weight'] = t.value; else (i === undefined ? ui.edit : ui.edit.exercises[i])[k] = t.value; keepDraft(); }
   if (t.dataset.f) record(t);
 });
+// 자판의 이동(엔터)으로 만들다 만 프로그램이 저장되지 않게 함
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.matches('#ed input')) { e.preventDefault(); e.target.blur(); } });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.k === 'name') { // 전에 쓴 운동이면 최근 처방을 자동으로 채움
-    const x = ui.edit.exercises[t.closest('[data-i]').dataset.i], p = of(ui.edit.member_id).reverse().flatMap(w=>w.exercises).find(q=>q.name===x.name && q.id!==x.id);
-    if (p && !x.rows && x.sets==='3' && x.reps==='10' && !x.weight && !x.video && !x.tip) { Object.assign(x, { sets:p.sets, reps:p.reps, weight:p.weight, video:p.video, tip:p.tip || '' }); if (p.rows) { x.rows = copy(p.rows); keepDraft(); draw(); return; } for (const f of ['sets','reps','weight','video','tip']) t.closest('[data-i]').querySelector(`[data-k=${f}]`).value = x[f]; }
+  if (t.dataset.k === 'name') { // 전에 쓴 운동이면 최근 처방을 채움. 직접 고친 값은 건드리지 않음
+    const c = t.closest('[data-i]'), x = ui.edit.exercises[c.dataset.i];
+    if (x.name.trim() && untouched(x)) {
+      fill(x, recall(ui.edit.member_id, x.name, x.id)); keepDraft();
+      // 방금 누른 다음 칸이 사라지지 않도록 칸은 그대로 두고 값만 바꿈. 세트별 처방으로 모양이 바뀔 때만 새로 그림
+      if (x.rows || !c.querySelector('[data-k=sets]')) c.querySelector('.sets').innerHTML = setsBox(x, +c.dataset.i);
+      for (const f of PLAN) { const q = c.querySelector(`[data-k=${f}]`); if (q && q.value !== x[f]) q.value = x[f]; }
+    }
+    c.querySelector('.was').innerHTML = lastText(x);
   }
 });
 const putSets = (w, e, x, wait) => { if (x.rows) Object.assign(x, flat(x)); put(w, { entries:{ [e.id]: some(x) || amount(x) !== amount(e) ? x : null } }, wait); };
@@ -499,10 +576,6 @@ document.addEventListener('submit', async e => {
       ui.date = today(); await refresh(true);
     } else if (e.target.id === 'ask') {
       const v = $('#askv').value.trim(); if (v && await ui.ask.run(v)) go(base());
-    } else if (e.target.id === 'ed') {
-      const w = copy(ui.edit); w.title = w.title.trim(); w.exercises.forEach(x => { x.name = x.name.trim(); x.tip = (x.tip || '').trim(); if (x.rows) Object.assign(x, flat(x)); });
-      if (!w.title || w.exercises.some(x=>!x.name)) return say('제목과 운동 이름을 입력해 주세요');
-      if (await save(() => store.saveWorkouts([w]), '프로그램을 저장했습니다')) { const o = get(w.id); if (o) Object.assign(o, w); else db.workouts.push({...w, log:null, feedback:null}); ui.date = w.date; ui.edit = null; ui.dirty = false; ls.set('training-draft'); go(base()); }
     }
   } catch (x) { console.error(x); say('연결하지 못했습니다. 잠시 후 다시 시도해 주세요'); }
   finally { b.disabled = false; }
