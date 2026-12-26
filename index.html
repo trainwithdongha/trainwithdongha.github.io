@@ -82,10 +82,22 @@ button{touch-action:manipulation}.fold{padding:12px 0;gap:4px}.fold .row{flex-wr
 .memo{display:grid;gap:8px}.memo p{margin:0}.memo textarea{min-height:128px}.check{margin:0;font-size:15px;font-weight:600;color:light-dark(#2159b8,#8ab0ff)}label>.wu{font:inherit;color:inherit}.unit{grid-template-columns:auto 96px;align-items:center;justify-content:start;gap:12px}#plan{scroll-margin-top:12px}
 .fold>.row:first-child{flex-wrap:nowrap}.fold>.row:first-child b{min-width:0;overflow-wrap:anywhere}.fold .txt,.note button{white-space:nowrap;flex:none}.do:has(.wod){align-items:start}.wod{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.55}.cmp .two{grid-column:span 2}.cmp>.full{grid-column:1/-1;padding-top:0;font-size:15px;color:var(--soft)}.cmp .n .wod{font-size:17px;line-height:1.4}.row.two button{flex:1}.memo .unit{grid-template-columns:auto 150px}
 .calc{margin:4px 0 0;font-size:16px;color:var(--soft)}.calc b{color:var(--ink);font-size:20px;font-weight:700}.goal{margin:0;font-size:15px}.goal b{font-size:17px}.goal:empty{display:none}small.calc{display:block;font-size:15px;font-weight:600}
-.unit.ref{grid-template-columns:auto minmax(0,200px)}.unit[hidden]{display:none}.mx{padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap}.mx>div:first-child{flex:1;min-width:0}.mx .n{font-size:24px;white-space:nowrap}.mx .n em{font-style:normal;font-size:.7em;color:var(--soft)}.mx .row{flex:none;flex-wrap:nowrap;gap:0}.mx button{white-space:nowrap;padding-inline:12px}.mx button.txt{padding-inline:8px}
-.chart{--c:light-dark(#2159b8,#6f9cf5);max-width:560px}.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}.chart line{stroke:var(--line);stroke-width:1}.chart text{font-size:12px;fill:var(--soft)}.chart .val{font-size:14px;font-weight:700;fill:var(--ink)}.chart polyline{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.chart circle{fill:var(--c);stroke:var(--bg);stroke-width:2}.chart .on circle{r:7px}.chart .done,.key .done{fill:var(--c);background:light-dark(#2159b8,#6f9cf5)}.chart .plan,.key .plan{fill:light-dark(#c9d8f1,#33425f);background:light-dark(#c9d8f1,#33425f)}.chart .on .done,.chart .on .plan{stroke:var(--ink);stroke-width:1.5}.hit,.hit:focus,.hit:focus-visible{cursor:pointer;outline:none}.read{margin:4px 0 0;font-weight:650}
-.key{display:flex;gap:16px;font-size:14px;color:var(--soft)}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.hist{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin-top:10px;font-size:15px}.hist span:nth-child(odd){color:var(--soft);white-space:nowrap}
+.unit.ref{grid-template-columns:auto minmax(0,200px)}.unit[hidden]{display:none}
+.chart{--c:light-dark(#2159b8,#6f9cf5);max-width:560px}.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}.chart line{stroke:var(--line);stroke-width:1}.chart text{font-size:12px;fill:var(--soft)}.chart .val{font-size:14px;font-weight:700;fill:var(--ink)}.chart polyline{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.chart circle{fill:var(--c);stroke:var(--bg);stroke-width:2}.chart .on circle{r:7px}.hit,.hit:focus,.hit:focus-visible{cursor:pointer;outline:none}.read{margin:4px 0 0;font-weight:650}
+.hist{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin-top:10px;font-size:15px}.hist span:nth-child(odd){color:var(--soft);white-space:nowrap}
 .pin{position:relative;display:block}.pin input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;z-index:1}.pin>span{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:340px}.pin i{font-style:normal;font-size:22px;font-weight:700;color:var(--ink);height:56px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}.pin input:focus+span .at{border-color:light-dark(#2159b8,#8ab0ff);box-shadow:0 0 0 2px light-dark(#2159b8,#8ab0ff)}
+.seg.wide{display:flex;margin-bottom:18px}.seg.wide button{flex:1 1 auto;padding:6px 4px;white-space:nowrap;min-width:0}@media(max-width:350px){.seg.wide button{font-size:13px;padding-inline:2px}}@media(min-width:700px){.seg.wide{max-width:520px}}
+.hero{background:var(--band);color:#fff;border-radius:16px;padding:22px 20px 20px;position:relative;overflow:hidden}.hero::after{content:"";position:absolute;right:-52px;top:-52px;width:150px;height:150px;border-radius:50%;border:26px solid #d3232b;opacity:.9}.hero p{margin:0;position:relative;z-index:1;color:#c6c8ce;max-width:60%}.hero .big{font-size:26px;line-height:1.25;font-weight:700;color:#fff;margin-bottom:6px}.hero .big b{display:block;font-size:44px;line-height:1.1;letter-spacing:-.01em}
+.floor{fill:light-dark(#17181b,#8b8f98)}.disc{stroke:light-dark(#0000001f,#ffffff24);stroke-width:1}.hole{fill:none;stroke:light-dark(#9a9ea7,#6d717a);stroke-width:1.2;stroke-dasharray:3 3}.chart .on .wk{fill:var(--ink);font-weight:700}.chart .wk{font-size:11px}
+.chart polygon{fill:var(--c);opacity:.1}.chart .best{fill:#d3232b}.chart .hub{fill:#fff;stroke:none}.chart .on circle.best{r:9px}.chart .on circle.hub{r:2.5px}
+.moods{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.lifts{border-top:2px solid var(--ink)}.lift{border-bottom:1px solid var(--line)}.lift>button{width:100%;display:grid;grid-template-columns:1fr auto 14px;gap:14px;align-items:center;text-align:left;border:0;background:none;padding:16px 0;border-radius:0;font-weight:500}.lift .nm b{font-size:18px;font-weight:700;display:block}.lift .nm .soft{font-size:14px}.lift .n{font-size:38px;line-height:1}.lift .n em,.load .n em{font-style:normal;font-size:.5em;margin-left:2px;color:var(--soft)}.lift i{width:10px;height:10px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.lift.on i{transform:rotate(-135deg) translate(-3px,-3px)}
+.more{display:grid;gap:14px;padding-bottom:22px}.more>*{min-width:0}.more p{margin:0}.more h3{margin:6px 0 -6px;font-size:16px}.load{background:var(--band);color:#fff;border-radius:14px;padding:18px 16px;text-align:center}.load .n{font-size:44px;line-height:1}.load .n em{color:#b9bbc2}.load svg{display:block;width:100%;max-width:380px;height:92px;margin:12px auto 8px}.load p{color:#c6c8ce;margin-top:8px}
+.pcs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pcs button{padding:8px 2px;display:grid;gap:0;justify-items:center;line-height:1.3;min-height:56px}.pcs span{font-size:13px;font-weight:500;color:var(--soft)}.pcs b{font-size:18px}.pcs [aria-pressed=true],.bars [aria-pressed=true]{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}.pcs [aria-pressed=true] span{color:inherit}.past2 .row.sp{border-top:1px solid var(--line);flex-wrap:nowrap;padding:4px 0}.past2 .row{gap:0;flex-wrap:nowrap}.past2 button{white-space:nowrap}
+.cand{border:1.5px solid light-dark(#2159b8,#8ab0ff);border-radius:14px;padding:16px;display:grid;gap:12px}.cand p{margin:0}
+.dock{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:var(--bg)}.dock .pri{flex:1;min-height:52px}.dock .pri:disabled{opacity:.45}
+.form .when{grid-template-columns:auto minmax(0,190px)}.fr{display:grid;grid-template-columns:minmax(0,1fr) 96px 72px;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.fr b{display:block;font-size:17px}.fr .soft{font-size:14px}.fr [data-b=v]{font-size:22px;font-weight:700;text-align:right;min-height:52px}.fr select{min-height:52px;padding-inline:8px}.fr .check{grid-column:1/-1}.fr .check:empty{display:none}.fr.on [data-b=v]{border-color:light-dark(#2159b8,#8ab0ff);box-shadow:inset 0 0 0 1px light-dark(#2159b8,#8ab0ff)}
+
 </style>
 </head>
 <body>
@@ -141,7 +153,8 @@ const LIFTS = [['스내치', /snatch|스내치|(?:^|\s)s\.\s*(?:d\.?l|pull|balan
   ['숄더프레스', /(?:^|\s)m\.\s*press|(?:military|shoulder|strict|overhead)\s*press|(?:밀리터리|숄더|오버헤드)\s*프레스/i, /^(숄더|밀리터리|shoulder|military|strict)\s*(프레스|press)$/i]];
 const guess = name => { let at = 1e9, hit = ''; for (const [l, q] of LIFTS) { const m = q.exec(name); if (m && m.index < at) { at = m.index; hit = l; } } return hit; }; // 이름에서 가장 먼저 나온 종목
 const canon = name => LIFTS.find(q => q[2].test(name.trim()))?.[0] || name.trim();
-const maxOf = (member, lift) => (db.maxes || []).filter(m => m.member_id === member && norm(m.lift) === norm(lift)).sort((a,b) => a.date.localeCompare(b.date)).pop();
+const histOf = (member, lift) => (db.maxes || []).filter(m => m.member_id === member && norm(m.lift) === norm(lift)).sort((a,b) => a.date.localeCompare(b.date));
+const maxOf = (member, lift, on) => { const l = histOf(member, lift); return on ? l.filter(m => m.date <= on).pop() || l[0] : l[l.length-1]; }; // 가장 최근 날짜의 값이 기준. on을 주면 그날의 기준
 const pct = v => /^(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?%?(\+?)$/.exec(String(v).trim());
 const isPct = x => !isWod(x) && loads(x).some(v => (x.unit === '%' || /%/.test(v)) && pct(v));
 const refOf = (e, member) => e.ref === '-' ? '' : e.ref || (maxOf(member, canon(e.name)) ? canon(e.name) : guess(e.name));
@@ -151,7 +164,7 @@ function calc(x, base) { // "36/39/42kg"
   const l = loads(x).map(v => { const m = x.unit === '%' || /%/.test(v) ? pct(v) : null; return m ? near(m[1] * base.weight / 100, base.unit) + (m[2] ? '~' + near(m[2] * base.weight / 100, base.unit) : '') + m[3] : v || '-'; });
   return same(l) + base.unit;
 }
-const baseOf = (w, e, r) => w.date < today() && r?.base || (m => m ? { lift:m.lift, weight:+m.weight, unit:m.unit } : r?.base)(maxOf(w.member_id, refOf(e, w.member_id))); // 지난 운동은 그때의 최고 기록
+const baseOf = (w, e, r) => w.date < today() && r?.base || (m => m ? { lift:m.lift, weight:+m.weight, unit:m.unit } : r?.base)(maxOf(w.member_id, refOf(e, w.member_id), w.date < today() ? w.date : '')); // 지난 운동은 그때의 기준
 const calcNote = (x, base) => calc(x, base) ? `<p class="calc"><b>${esc(calc(x, base))}</b> ${esc(base.lift)} ${base.weight}${base.unit} 기준</p>` : '';
 
 // ---------- 저장소: 체험용 / Supabase ----------
@@ -196,7 +209,7 @@ const demo = {
   async saveFeedback(id, body) { this.find(id).feedback = body ? { body, saved_at:new Date().toISOString() } : null; this.keep(); },
   async setActive(id, active) { this.data.members.find(m => m.id === id).active = active; this.keep(); },
   async share(id, on) { this.data.shares = (this.data.shares || []).filter(x => x !== id).concat(on ? id : []); this.keep(); },
-  async saveMax(m) { this.data.maxes = (this.data.maxes || []).filter(x => !(x.member_id === m.member_id && x.lift === m.lift && x.date === m.date)).concat(m); this.keep(); },
+  async saveMax(l) { this.data.maxes = (this.data.maxes || []).filter(x => !l.some(m => x.member_id === m.member_id && x.lift === m.lift && x.date === m.date)).concat(l); this.keep(); },
   async removeMax(m) { this.data.maxes = (this.data.maxes || []).filter(x => !(x.member_id === m.member_id && x.lift === m.lift && x.date === m.date)); this.keep(); },
   async rename(id, name) { this.data.members.find(m => m.id === id).name = name; this.keep(); }
 };
@@ -233,7 +246,7 @@ const cloud = sb => ({
   },
   async setActive(id, active) { ok(await sb.from('profiles').update({ active }).eq('id', id)); },
   async share(id, on) { ok(on ? await sb.from('shares').upsert({ member_id:id }, { ignoreDuplicates:true }) : await sb.from('shares').delete().eq('member_id', id)); },
-  async saveMax(m) { ok(await sb.from('maxes').upsert(m)); },
+  async saveMax(l) { ok(await sb.from('maxes').upsert(l)); },
   async removeMax(m) { ok(await sb.from('maxes').delete().eq('member_id', m.member_id).eq('lift', m.lift).eq('date', m.date)); },
   async setPassword(member, new_password) { ok(await sb.rpc('set_member_password', { member, new_password })); },
   async rename(id, name) { ok(await sb.from('profiles').update({ name }).eq('id', id)); }
@@ -249,7 +262,7 @@ const live = p => p.active !== false; // 비활성 회원
 const of = m => db.workouts.filter(w => w.member_id === m).sort((a,b) => a.date.localeCompare(b.date));
 const mine = w => db.me.role === 'trainer' && w.member_id === db.me.id; // 트레이너 본인의 운동
 const who = () => ui.tab === 'mine' ? db.me.id : ui.member;
-const base = () => ['mine','share','stats'].includes(ui.tab) ? ui.tab : ui.member ? (ui.stats ? 'stats' : 'detail') : 'home';
+const base = () => ['mine','share','stats','best'].includes(ui.tab) ? ui.tab : ui.member ? ui.sub || 'detail' : 'home';
 const waiting = w => !mine(w) && w.log?.submitted && (!w.feedback || Date.parse(w.log.saved_at) > Date.parse(w.feedback.saved_at));
 const norm = v => v.replace(/\s/g, '').toLowerCase();
 const last = (member, name, before, wod) => { // 같은 운동의 직전 완료 기록. 와드는 내용까지 같을 때만
@@ -336,12 +349,12 @@ const plates = (n, total, from = n) => { // 10개까지는 운동 하나에 원�
 const LOGO = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#d3232b"/><circle cx="14" cy="14" r="8.5" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="14" cy="14" r="3" fill="#fff"/></svg>';
 const count = (n, total) => total ? `<div class="n" id="cnt">${n}<small> / ${total}</small></div>` : '';
 const tabs = () => { // 트레이너는 항상, 회원은 트레이너가 공개했을 때만
-  const t = db?.me.role === 'trainer' ? [['home','회원 관리'],['mine','내 운동'],['stats','내 변화'],['share','공개 설정']] : db ? [['home','내 운동'],['stats','내 변화'],...(db.coach ? [['coach','동하의 기록']] : [])] : null;
-  return t ? `<div class="seg">${t.map(([v,x]) => `<button data-a="tab" data-v="${v}" aria-pressed="${ui.tab===v}">${x}</button>`).join('')}</div>` : '';
+  const t = db?.me.role === 'trainer' ? [['home','회원 관리'],['mine','내 운동'],['stats','내 변화'],['best','내 기록'],['share','공개 설정']] : db ? [['home','내 운동'],['stats','내 변화'],...(db.maxes ? [['best','내 기록']] : []),...(db.coach ? [['coach','동하의 기록']] : [])] : null;
+  return t ? `<div class="seg wide">${t.map(([v,x]) => `<button data-a="tab" data-v="${v}" aria-pressed="${ui.tab===v}">${x}</button>`).join('')}</div>` : '';
 };
 const head = (title, sub, n, total) => `<header><div class="w"><div class="top"><div class="logo">${LOGO}Train with Dongha</div>${!store.live
   ? `<div class="seg"><button data-a="role" data-v="trainer" aria-pressed="${store.role==='trainer'}">트레이너</button><button data-a="role" data-v="member" aria-pressed="${store.role==='member'}">회원</button></div>`
-  : tabs()}</div>${!store.live && tabs() ? `<div class="row" style="margin-bottom:16px">${tabs()}</div>` : ''}<div class="ttl"><div><h1>${title}</h1><p>${sub}</p></div>${count(n, total)}</div>${total ? `<div id="bar">${plates(n, total)}</div>` : ''}</div></header>`;
+  : ''}</div>${tabs()}<div class="ttl"><div><h1>${title}</h1><p>${sub}</p></div>${count(n, total)}</div>${total ? `<div id="bar">${plates(n, total)}</div>` : ''}</div></header>`;
 const segs = list => list.map((d, i) => `<i${d ? ` style="background:${PL[Math.min(i,5)][0]}"` : ''}></i>`).join('');
 const demoNote = () => store.live ? `<div class="row"><button class="txt" data-a="pw">비밀번호 변경</button><button class="txt" data-a="out">로그아웃</button></div>` : `<p class="soft">예시 회원과 기록으로 움직이는 체험판입니다. 입력한 내용은 이 기기에만 저장됩니다. <button class="txt" data-a="reset">예시 처음으로</button></p>`;
 const weekNav = () => { const m = monday(ui.date); return `<div class="row sp wk"><button data-a="day" data-v="${add(ui.date,-7)}" aria-label="이전 주">‹</button><b>${nice(m).replace(/ \(.*/,'')} ~ ${nice(add(m,6)).replace(/ \(.*/,'')}</b><button data-a="day" data-v="${add(ui.date,7)}" aria-label="다음 주">›</button></div>`; };
@@ -373,7 +386,7 @@ function memberView() {
     <div class="list">${w.exercises.map(e => { const r = l?.entries[e.id] || {}, p = last(db.me.id, e.name, w.date, e.wod);
       if (isWod(e)) return `<div class="ex" data-e="${e.id}"><div class="do"><div><label for="d${e.id}"><h3>${esc(e.name)}</h3></label>${big(e)}${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}${p||e.video?`<div class="soft">${p?`지난번 ${esc(amount(p))}`:''} ${link(e.video)}</div>`:''}</div><input type="checkbox" id="d${e.id}" data-f="done" aria-label="${esc(e.name)} 완료" ${r.done?'checked':''}></div><label>와드 기록: ${hint(e.wod)[0]}<input id="res${e.id}" data-f="result" maxlength="100" autocomplete="off" placeholder="${hint(e.wod)[1]}" value="${esc(r.result)}"></label><p class="check ask" ${r.done && !r.result ? '' : 'hidden'}>기록을 남기면 다음에 같은 와드를 할 때 비교할 수 있어요.</p></div>`;
       const now = r.sets === undefined ? e : r, per = !!now.rows?.length || ui.per.has(e.id), changed = amount(now) !== amount(e);
-      return `<div class="ex" data-e="${e.id}"><div class="do"><div><label for="d${e.id}"><h3>${esc(e.name)}</h3></label><div class="n">${lines(e)}</div>${calcNote(e, baseOf(w, e, r)) || (db.maxes && isPct(e) && refOf(e, w.member_id) ? `<button class="txt" data-a="stats">${esc(refOf(e, w.member_id))} 최고 기록을 넣으면 무게가 계산돼요</button>` : '')}${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}${p||e.video?`<div class="soft">${p?`지난번 ${esc(amount(p))}`:''} ${link(e.video)}</div>`:''}</div><input type="checkbox" id="d${e.id}" data-f="done" aria-label="${esc(e.name)} 모든 세트 완료" ${r.done?'checked':''}></div><div class="ticks">${dots(ticks(r, setCount(now)))}</div>
+      return `<div class="ex" data-e="${e.id}"><div class="do"><div><label for="d${e.id}"><h3>${esc(e.name)}</h3></label><div class="n">${lines(e)}</div>${calcNote(e, baseOf(w, e, r)) || (db.maxes && isPct(e) && refOf(e, w.member_id) ? `<button class="txt" data-a="sub" data-v="best">${esc(refOf(e, w.member_id))} 기록을 넣으면 무게가 계산돼요</button>` : '')}${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}${p||e.video?`<div class="soft">${p?`지난번 ${esc(amount(p))}`:''} ${link(e.video)}</div>`:''}</div><input type="checkbox" id="d${e.id}" data-f="done" aria-label="${esc(e.name)} 모든 세트 완료" ${r.done?'checked':''}></div><div class="ticks">${dots(ticks(r, setCount(now)))}</div>
       <details ${changed||ui.per.has(e.id)?'open':''}><summary><u>다르게 했어요</u></summary>${per ? setRows(expand(now), 'data-f', uOf(now)) + `<div class="row"><button data-a="setadd" data-v="${e.id}">세트 추가</button><button class="txt" data-a="setcut" data-v="${e.id}">마지막 세트 빼기</button></div>`
         : `<div class="nums">${[['sets','세트'],['reps','횟수·시간'],['weight',`무게(${uOf(now)})`]].map(([f,t])=>`<label>${t}<input id="${f}${e.id}" data-f="${f}" ${f==='reps'?'':'inputmode="decimal"'} maxlength="20" value="${esc(now[f])}"></label>`).join('')}</div><button class="txt" data-a="per" data-v="${e.id}">세트마다 다르게 적기</button>`}${now.unit === '%' ? '<p class="soft">실제로 든 무게는 60kg처럼 단위까지 적어 주세요.</p>' : ''}</details></div>`; }).join('')}</div>
     <label>오늘 어땠나요?<select id="ef${w.id}" data-f="effort"><option value="">선택</option>${EFFORT.map(x=>`<option ${l?.effort===x?'selected':''}>${x}</option>`).join('')}</select></label>
@@ -410,64 +423,127 @@ function shareView() {
   `<main class="w"><section class="card box share">${db.shares ? list.map(p => { const on = db.shares.includes(p.id); return `<div class="row sp"><b>${esc(p.name)}${live(p) ? '' : ' <span class="tag">비활성</span>'}</b>${sw('share', p.id, on, on ? '공개' : '비공개', p.name + '님에게 내 운동 공개')}</div>`; }).join('') || '<p class="soft">아직 회원이 없습니다.</p>' : `<p class="soft">${db.needSql ? 'Supabase에서 share.sql을 실행하면 켤 수 있습니다.' : '공개 설정을 불러오지 못했습니다. 새로고침해 주세요.'}</p>`}</section>
   <div class="soft"><p>켜진 회원에게 보이는 것: 지난 운동과 예정된 운동, 실제 기록, 전체 메모, 신경 쓸 점, % 운동에서 계산된 무게</p><p>보이지 않는 것: 컨디션, "메모 (나만 봄)"</p></div>${demoNote()}</main>`;
 }
-// ---------- 변화: 최고 기록, 주별 운동 횟수, 운동별 기록 ----------
-const sid = () => ui.tab === 'stats' || db.me.role === 'member' ? db.me.id : ui.member;
-const LB = 0.45359237, short = d => `${+d.slice(5,7)}/${+d.slice(8)}`, fix = v => String(Math.round(v * 10) / 10);
-function top1(r) { // 한 번의 운동에서 가장 높은 값: 무게가 있으면 무게, 없으면 횟수나 시간
-  const x = did(r), l = loads(x).map(v => { const s = String(v).trim(), m = /^(\d+(?:\.\d+)?)\s*(kg|lb)?$/i.exec(s);
-    if (x.unit === '%' && !(m && m[2]) || /%/.test(s)) { const p = pct(s); return p && x.base ? { v:near(p[1] * x.base.weight / 100, x.base.unit), u:x.base.unit } : null; }
-    return m ? { v:+m[1], u:(m[2] || uOf(x)).toLowerCase() } : null; }).filter(q => q && q.v > 0);
-  if (l.length) return l.reduce((a, b) => b.v > a.v ? b : a);
-  if (loads(x).some(v => /[%\d]/.test(v))) return null;
-  const n = (x.rows ? x.rows.map(q => q.reps) : [x.reps]).map(v => /^(\d+(?:\.\d+)?)\s*(회|초|분|m|km)?$/.exec(String(v || '').trim())).filter(Boolean).map(m => ({ v:+m[1], u:m[2] || '회' }));
+// ---------- 내 변화와 내 기록 ----------
+const sid = () => ['stats','best'].includes(ui.tab) || db.me.role === 'member' ? db.me.id : ui.member;
+const LB = 0.45359237, short = d => `${+d.slice(5,7)}/${+d.slice(8)}`, fix = v => String(Math.round(v * 10) / 10), toKg = (v, u) => u === 'lb' ? v * LB : +v;
+const weigh = (t, u) => { const m = /^(\d+(?:\.\d+)?)\s*(kg|킬로|키로|lbs?|파운드)?$/i.exec(String(t).normalize('NFKC').replace(',', '.').trim()), v = m ? +m[1] : 0; return v > 0 && v < 2000 ? { v, u:m[2] ? /^(lb|파)/i.test(m[2]) ? 'lb' : 'kg' : u } : null; };
+const worked = w => !!w.log && (w.log.submitted || w.exercises.some(e => some(w.log.entries[e.id]))); // 보내지 않았어도 체크했으면 운동한 것
+async function keepMax(list, text) { // 띄어쓰기만 다른 종목은 있던 이름으로 맞춤
+  const l = list.map(m => ({ member_id:m.member_id, lift:histOf(m.member_id, m.lift)[0]?.lift || m.lift, date:m.date, weight:+m.weight, unit:m.unit }));
+  if (!await save(() => store.saveMax(l), text)) return false;
+  db.maxes = db.maxes.filter(o => !l.some(m => o.member_id === m.member_id && o.lift === m.lift && o.date === m.date)).concat(l); return true;
+}
+function top1(r) { // 한 번의 운동에서 가장 높은 값과 그때 횟수: 무게가 있으면 무게, 없으면 횟수나 시간
+  const x = did(r), R = x.rows || [x], l = R.map(q => { const s = String(q.weight).trim(), m = /^(\d+(?:\.\d+)?)\s*(kg|lb)?$/i.exec(s), reps = String(q.reps || '');
+    if (x.unit === '%' && !(m && m[2]) || /%/.test(s)) { const p = pct(s); return p && x.base ? { v:near(p[1] * x.base.weight / 100, x.base.unit), u:x.base.unit, reps, pc:true } : null; }
+    return m ? { v:+m[1], u:(m[2] || uOf(x)).toLowerCase(), reps } : null; }).filter(q => q && q.v > 0);
+  if (l.length) return l.reduce((a, b) => toKg(b.v, b.u) > toKg(a.v, a.u) ? b : a);
+  if (R.some(q => /[%\d]/.test(q.weight))) return null;
+  const n = R.map(q => /^(\d+(?:\.\d+)?)\s*(회|초|분|m|km)?$/.exec(String(q.reps || '').trim())).filter(Boolean).map(m => ({ v:+m[1], u:m[2] || '회', reps:'' }));
   return n.length ? n.reduce((a, b) => b.v > a.v ? b : a) : null;
 }
-function series(member) { // 이름이 같은 운동끼리 모음
+const liftNames = member => { const m = new Map(); for (const x of db.maxes || []) if (x.member_id === member && !m.has(norm(x.lift))) m.set(norm(x.lift), x.lift); return [...m.values()]; };
+function series(member) { // 이름이 같은 운동끼리. 와드는 내용까지 같아야 같은 와드
   const out = new Map();
-  for (const w of of(member)) for (const e of w.exercises) { const r = w.log?.entries[e.id]; if (!some(r)) continue; const k = (isWod(e) ? 'w:' : 'x:') + norm(e.name); if (!out.has(k)) out.set(k, { k, wod:isWod(e), name:e.name, list:[] }); const o = out.get(k); o.name = e.name; o.list.push({ date:w.date, r, t:isWod(e) ? null : top1(r) }); }
-  for (const m of [...new Set((db.maxes || []).filter(x => x.member_id === member).map(x => x.lift))]) { const l = db.maxes.filter(x => x.member_id === member && x.lift === m).sort((a,b) => a.date.localeCompare(b.date)); out.set('m:' + norm(m), { k:'m:' + norm(m), max:true, name:m + ' 최고 기록', list:l.map(x => ({ date:x.date, t:{ v:+x.weight, u:x.unit } })) }); }
+  for (const w of of(member)) for (const e of w.exercises) { const r = w.log?.entries[e.id]; if (!some(r)) continue; const k = isWod(e) ? 'w:' + norm(e.name) + norm(e.wod) : 'x:' + norm(e.name); if (!out.has(k)) out.set(k, { k, wod:isWod(e), name:e.name, list:[] }); const o = out.get(k); o.name = e.name; o.list.push({ date:w.date, r, t:isWod(e) ? null : top1(r) }); }
+  for (const l of liftNames(member)) out.set('m:' + norm(l), { k:'m:' + norm(l), max:true, name:l, list:histOf(member, l).map(x => ({ date:x.date, t:{ v:+x.weight, u:x.unit, reps:'' } })) });
   return [...out.values()];
 }
 const hits = (n, x, wd, text) => `<rect class="hit" tabindex="0" role="img" aria-label="${esc(text)}" data-r="${esc(text)}" data-n="${n}" x="${x}" y="0" width="${wd}" height="170" fill="transparent"/>`;
 const chart = (svg, label, read) => `<div class="chart"><svg viewBox="0 0 340 170" role="group" aria-label="${esc(label)}">${svg}</svg><p class="read" role="status">${esc(read)}</p></div>`;
-function weeks(list) { // 최근 8주. 옅은 막대는 계획, 진한 막대는 완료
-  const m = monday(today()), W = [...Array(8)].map((_,i) => { const a = add(m, (i-7)*7), l = list.filter(w => w.date >= a && w.date <= add(a,6)); return { a, all:l.length, n:l.filter(w => w.log?.submitted).length }; });
-  const hi = Math.max(3, ...W.map(w => w.all)), H = 116, y = v => 136 - v/hi*H, bar = (x, v, c) => v ? `<path class="${c}" d="M${x} 136V${y(v)+4}q0-4 4-4h12q4 0 4 4V136z"/>` : '';
-  const text = w => `${short(w.a)}~${short(add(w.a,6))}: ${w.all ? `${w.all}개 중 ${w.n}개 완료` : '운동 없음'}`;
-  return chart(`<line x1="24" x2="336" y1="136" y2="136"/><line x1="24" x2="336" y1="${y(hi)}" y2="${y(hi)}"/><text x="18" y="140" text-anchor="end">0</text><text x="18" y="${y(hi)+4}" text-anchor="end">${hi}</text>` + W.map((w,i) => { const x = 34 + i*39; return `<g data-m="${i}">${bar(x, w.all, 'plan')}${bar(x, w.n, 'done')}</g>${i%2 ? `<text x="${x+10}" y="156" text-anchor="middle">${i === 7 ? '이번 주' : short(w.a)}</text>` : ''}${hits(i, x-9.5, 39, text(w))}`; }).join(''), '최근 8주 운동 횟수', text(W[7]));
+function weeks(list) { // 최근 8주: 운동 한 번이 원판 한 장, 점선은 하지 않은 계획
+  const m = monday(today()), W = [...Array(8)].map((_,i) => { const a = add(m, (i-7)*7), l = list.filter(w => w.date >= a && w.date <= add(a,6)); return { a, all:l.length, n:l.filter(worked).length }; });
+  const hi = Math.max(4, ...W.map(w => w.all)), H = Math.min(22, 120/hi), text = w => `${short(w.a)}~${short(add(w.a,6))}: ${w.all ? `계획 ${w.all}번 중 ${w.n}번 운동` : '계획 없음'}`;
+  return chart(`<rect class="floor" x="4" y="137" width="332" height="3" rx="1.5"/>` + W.map((w,i) => { const x = 8 + i*41.5; return `<g data-m="${i}">${[...Array(w.all)].map((_,k) => { const c = PL[Math.min(k,5)][0], y = 135 - (k+1)*H; return `<rect class="${k < w.n ? 'disc' : 'hole'}" x="${x + Math.min(k,5)*1.2}" y="${y.toFixed(1)}" width="${34 - Math.min(k,5)*2.4}" height="${(H-3).toFixed(1)}" rx="${Math.min(4, (H-3)/2).toFixed(1)}" ${k < w.n ? `fill="${c}"` : ''}/>`; }).join('')}<text class="wk" x="${x+17}" y="158" text-anchor="middle">${i === 7 ? '이번 주' : short(w.a)}</text></g>${hits(i, x-3.7, 41.5, text(w))}`; }).join(''), '최근 8주 운동 횟수', text(W[7]));
 }
 function curve(pts, u) {
   const v = pts.map(p => p.v), lo0 = Math.min(...v), hi0 = Math.max(...v), step = [1,2,5,10,20,25,50,100,200,500,1000].find(s => (hi0 - lo0) / s <= 3) || 2000, lo = Math.max(0, Math.floor(lo0/step)*step - (hi0 === lo0 ? step : 0)), hi = Math.max(Math.ceil(hi0/step)*step, lo + step);
-  const t0 = day(pts[0].date), t1 = day(pts[pts.length-1].date), X = p => t1 > t0 ? 48 + (day(p.date)-t0)/(t1-t0)*264 : 180, Y = q => 136 - (q-lo)/(hi-lo)*112, end = pts[pts.length-1], text = p => `${nice(p.date)}: ${fix(p.v)}${u}`;
+  const t0 = day(pts[0].date), t1 = day(pts[pts.length-1].date), X = p => t1 > t0 ? 48 + (day(p.date)-t0)/(t1-t0)*264 : 180, Y = q => 136 - (q-lo)/(hi-lo)*108, end = pts[pts.length-1], best = v.indexOf(hi0), rep = p => p.reps ? ` × ${unit(p.reps, '회') ? p.reps + '회' : p.reps}` : '', text = p => `${nice(p.date)}: ${fix(p.v)}${u}${rep(p)}`;
   let g = ''; for (let q = lo; q <= hi + 1e-9; q += step) g += `<line x1="38" x2="336" y1="${Y(q)}" y2="${Y(q)}"/><text x="32" y="${Y(q)+4}" text-anchor="end">${q}</text>`;
-  const xs = pts.map(X), edge = i => i < 0 ? 38 : i >= xs.length-1 ? 336 : (xs[i]+xs[i+1])/2;
-  return chart(g + `<polyline points="${pts.map(p => `${X(p).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ')}"/>` + pts.map((p,i) => `<g data-m="${i}"><circle cx="${X(p).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="5"/></g>`).join('') + `<text class="val" x="${Math.min(X(end), 318)}" y="${Math.max(Y(end.v)-11, 11)}" text-anchor="middle">${fix(end.v)}${u}</text><text x="48" y="158" text-anchor="${pts.length > 1 ? 'middle' : 'start'}">${pts.length > 1 ? short(pts[0].date) : ''}</text><text x="${pts.length > 1 ? 312 : 180}" y="158" text-anchor="middle">${short(end.date)}</text>` + pts.map((p,i) => hits(i, edge(i-1), Math.max(edge(i)-edge(i-1), 1), text(p))).join(''), '날짜별 기록', text(end));
+  const xs = pts.map(X), edge = i => i < 0 ? 38 : i >= xs.length-1 ? 336 : (xs[i]+xs[i+1])/2, line = pts.map(p => `${X(p).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ');
+  return chart(g + (pts.length > 1 ? `<polygon points="${X(pts[0]).toFixed(1)},136 ${line} ${X(end).toFixed(1)},136"/>` : '') + `<polyline points="${line}"/>` + pts.map((p,i) => `<g data-m="${i}"><circle ${i === best && pts.length > 1 ? 'class="best"' : ''} cx="${X(p).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === best && pts.length > 1 ? 8 : 5}"/>${i === best && pts.length > 1 ? `<circle class="hub" cx="${X(p).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.5"/>` : ''}</g>`).join('') + `<text class="val" x="${Math.min(X(pts[best]), 316)}" y="${Math.max(Y(hi0)-13, 11)}" text-anchor="middle">${fix(hi0)}${u}</text><text x="${pts.length > 1 ? 48 : 180}" y="158" text-anchor="middle">${short(pts[0].date)}</text>${pts.length > 1 ? `<text x="312" y="158" text-anchor="middle">${short(end.date)}</text>` : ''}` + pts.map((p,i) => hits(i, edge(i-1), Math.max(edge(i)-edge(i-1), 1), text(p))).join(''), '날짜별 기록', text(end));
 }
-function trend(o) { // 고른 운동의 그래프와 첫 기록 대비 변화
-  const list = o.list.slice(-30), last8 = [...o.list].reverse().slice(0, 12), t = list.filter(p => p.t), u = t.length ? t[t.length-1].t.u : '', weight = q => q === 'kg' || q === 'lb', mixed = t.some(p => p.t.u !== u && weight(p.t.u) && weight(u));
-  const by = new Map(); for (const p of t) { if (p.t.u !== u && !(weight(p.t.u) && weight(u))) continue; const v = p.t.u === u ? p.t.v : u === 'kg' ? p.t.v * LB : p.t.v / LB; by.set(p.date, Math.max(v, by.get(p.date) || 0)); }
-  const pts = [...by].map(([date, v]) => ({ date, v })), a = pts[0], z = pts[pts.length-1], d = pts.length > 1 ? Math.round((z.v - a.v) * 10) / 10 : 0;
+function trend(o) {
+  const list = o.list.slice(-30), last8 = [...o.list].reverse().slice(0, 12), weight = q => q === 'kg' || q === 'lb', t = list.filter(p => p.t), heavy = t.filter(p => weight(p.t.u)), src = heavy.length ? heavy : t.length ? t.filter(p => p.t.u === t[t.length-1].t.u) : [], u = src.length ? src[src.length-1].t.u : '', mixed = src.some(p => p.t.u !== u), out = t.length - src.length;
+  const by = new Map(); for (const p of src) { const v = p.t.u === u ? p.t.v : u === 'kg' ? p.t.v * LB : p.t.v / LB, old = by.get(p.date); if (!old || v > old.v) by.set(p.date, { date:p.date, v, reps:p.t.reps }); }
+  const pts = [...by.values()], a = pts[0], z = pts[pts.length-1], d = o.max && pts.length > 1 ? Math.round((z.v - a.v) * 10) / 10 : 0;
   const table = `<details ${o.wod ? 'open' : ''}><summary><u>기록 ${last8.length}개 보기</u></summary><div class="hist">${last8.map(p => `<span>${nice(p.date)}</span><span>${esc(p.r ? amount(did(p.r)) + (calc(did(p.r), did(p.r).base) ? ` (${calc(did(p.r), did(p.r).base)})` : '') : fix(p.t.v) + p.t.u)}</span>`).join('')}</div></details>`;
   if (o.wod || !pts.length) return (o.wod ? '' : '<p class="soft">숫자로 비교할 수 있는 기록이 없습니다.</p>') + table;
-  return `<p>${pts.length > 1 ? `${short(a.date)} ${fix(a.v)}${u}에서 ${short(z.date)} ${fix(z.v)}${u}, <b>${d > 0 ? `${fix(d)}${u} 늘었습니다` : d < 0 ? `${fix(-d)}${u} 줄었습니다` : '변화가 없습니다'}</b>` : '두 번 이상 기록하면 변화를 비교할 수 있습니다.'}</p>${curve(pts, u)}<p class="soft">${o.max ? '저장한 최고 기록입니다.' : weight(u) ? '하루에 든 가장 무거운 무게입니다.' : '한 세트에서 가장 많이 한 기록입니다.'}${mixed ? ` 다른 단위는 ${u}으로 환산했습니다.` : ''}</p>${table}`;
+  return `${pts.length < 2 ? '<p>첫 기록입니다. 다음 기록부터 비교할 수 있습니다.</p>' : o.max ? `<p>${short(a.date)} ${fix(a.v)}${u}에서 ${short(z.date)} ${fix(z.v)}${u}${d ? `, <b>${fix(Math.abs(d))}${u} ${d > 0 ? '늘었습니다' : '낮아졌습니다'}</b>` : ''}</p>` : ''}${curve(pts, u)}<p class="soft">${o.max ? '내 기록에 저장한 무게입니다.' : weight(u) ? '그날 가장 무거웠던 세트입니다. 횟수가 다르면 무게만으로 비교하기 어렵습니다.' : '그날 가장 많이 한 세트입니다.'}${pts.length > 1 ? ' 빨간 원판이 가장 높은 기록입니다.' : ''}${mixed ? ` 다른 단위는 ${u}으로 환산했습니다.` : ''}${out ? ` 단위가 달라 그리지 못한 기록이 ${out}번 있습니다.` : ''}${o.list.length > 30 ? ' 최근 30번만 그렸습니다.' : ''}${src.some(p => p.t.pc) ? ' % 운동은 그때의 최고 기록으로 계산했습니다.' : ''}</p>${table}`;
 }
+const backRow = member => member === db.me.id ? '' : '<div class="row"><button data-a="sub" data-v="detail">돌아가기</button></div>';
+const whoseName = member => esc(db.members.find(m => m.id === member)?.name || '');
 function statsView(member) {
-  const self = member === db.me.id, p = self ? db.me : db.members.find(m => m.id === member), list = of(member), t = today(), from = add(t, -27), span = (a, b) => list.filter(w => w.date >= a && w.date <= b), now = span(from, t), past = span(add(t,-55), add(t,-28)), n = now.filter(w => w.log?.submitted).length, before = past.filter(w => w.log?.submitted).length;
-  const mood = EFFORT.map(x => [x, now.filter(w => w.log?.effort === x).length]).filter(x => x[1]);
-  const need = db.maxes ? [...new Set(list.filter(w => w.date >= add(t,-28)).flatMap(w => w.exercises.filter(isPct).map(e => refOf(e, member))).filter(Boolean))] : [], have = [...new Set((db.maxes || []).filter(m => m.member_id === member).map(m => m.lift))];
-  const rows = [...new Set([...(have.length || need.length ? [] : ['스내치','클린앤저크','백스쿼트']), ...LIFTS.map(l => l[0]).filter(l => have.includes(l) || need.includes(l)), ...have, ...need])], rest = LIFTS.map(l => l[0]).filter(l => !rows.includes(l));
+  const self = member === db.me.id, list = of(member), t = today(), m = monday(t), from = add(m, -21), due = w => w.date < t || w.date === t && worked(w), now = list.filter(w => w.date >= from && w.date <= t), n = now.filter(worked).length, plan = now.filter(due).length, before = list.filter(w => w.date >= add(m,-49) && w.date < from && worked(w)).length;
+  const up = liftNames(member).map(l => { const h = histOf(member, l), z = h[h.length-1], a = h[h.length-2]; return a && z.unit === a.unit && +z.weight > +a.weight && z.date >= add(t,-28) ? { l, a, z, d:fix(z.weight - a.weight) + z.unit } : null; }).filter(Boolean).sort((a,b) => b.z.date.localeCompare(a.z.date))[0];
+  const hero = up ? `<p class="big">${esc(up.l)} <b>+${up.d}</b></p><p>${short(up.a.date)} ${+up.a.weight}${up.a.unit}에서 ${short(up.z.date)} ${+up.z.weight}${up.z.unit}로 늘었습니다</p>` : `<p class="big">최근 4주 <b>${n}번</b></p><p>${before ? `그 전 4주에는 ${before}번 운동했습니다` : n ? '운동한 날이 쌓이고 있습니다' : '이번 주 첫 운동을 기다리고 있습니다'}</p>`;
+  const mood = EFFORT.map(x => [x, now.filter(w => w.log?.effort === x)]).filter(x => x[1].length);
   const all = series(member).sort((a,b) => !!a.max - !!b.max || !!a.wod - !!b.wod || b.list.length - a.list.length), cur = all.find(o => o.k === ui.pick) || all.find(o => !o.wod && o.list.some(q => q.t)) || all[0], group = (label, l) => l.length ? `<optgroup label="${label}">${l.map(o => `<option value="${esc(o.k)}" ${o === cur ? 'selected' : ''}>${esc(o.name)} (${o.list.length}번)</option>`).join('')}</optgroup>` : '';
-  return head(self ? '내 변화' : `${esc(p.name)}님의 변화`, `최근 4주 동안 ${n}번 운동했습니다`) + `<main class="w">${self ? '' : '<div class="row"><button data-a="back">돌아가기</button></div>'}
-  ${db.maxes ? `<section class="card"><h2>최고 기록</h2><p class="soft">"스내치 70%"처럼 적힌 운동의 무게를 이 기록으로 계산합니다.</p><div class="list">${rows.map(l => { const m = maxOf(member, l); return `<div class="row sp mx"><div><b>${esc(l)}</b><div class="soft">${m ? nice(m.date) : need.includes(l) ? '프로그램에 필요합니다' : '아직 없음'}</div></div><span class="n">${m ? `${+m.weight}<em>${m.unit}</em>` : ''}</span><div class="row"><button data-a="max" data-v="${esc(l)}" aria-label="${esc(l)} 최고 기록 ${m ? '고치기' : '넣기'}">${m ? '새 기록' : '넣기'}</button>${m ? `<button class="txt del" data-a="nomax" data-v="${esc(l)}" aria-label="${esc(l)} 최근 기록 지우기">지우기</button>` : ''}</div></div>`; }).join('')}</div><div class="row">${rest.map(l => `<button data-a="max" data-v="${l}">${l}</button>`).join('')}<button data-a="max" data-v="">다른 운동</button></div></section>` : db.needRec && db.me.role === 'trainer' ? '<p class="soft">Supabase에서 records.sql을 실행하면 최고 기록과 무게 계산을 켤 수 있습니다.</p>' : ''}
-  <section class="card"><h2>운동 횟수</h2><p>최근 4주 <b>${n}번</b> 완료${now.length ? `, 계획 ${now.length}번 중 ${Math.round(n/now.length*100)}%` : ''}. ${before ? `그 전 4주는 ${before}번입니다.` : ''}</p><div class="key"><span><i class="done"></i>완료</span><span><i class="plan"></i>계획</span></div>${weeks(list)}${mood.length ? `<p>최근 4주 컨디션: ${mood.map(([x,c]) => `${x} ${c}번`).join(', ')}</p>` : ''}</section>
-  <section class="card"><h2>운동별 기록</h2>${cur ? `<label>운동<select id="pick">${group('운동', all.filter(o => !o.wod && !o.max))}${group('와드', all.filter(o => o.wod))}${group('최고 기록', all.filter(o => o.max))}</select></label>${trend(cur)}` : '<div class="empty">운동을 체크하면 여기에 그래프가 생깁니다.</div>'}</section>${demoNote()}</main>`;
+  const title = head(self ? '내 변화' : `${whoseName(member)}님의 변화`, '운동한 만큼 원판이 쌓입니다');
+  if (!all.length && !list.some(worked)) return title + `<main class="w">${backRow(member)}<div class="empty">첫 운동을 마치면 여기에 변화가 쌓입니다.</div>${self ? `<div class="row two"><button data-a="tab" data-v="${db.me.role === 'member' ? 'home' : 'mine'}">오늘 운동 보기</button>${db.maxes ? '<button data-a="tab" data-v="best">내 기록 넣기</button>' : ''}</div>` : ''}${demoNote()}</main>`;
+  return title + `<main class="w">${backRow(member)}<section class="hero">${hero}</section>
+  <section class="card"><h2>최근 8주</h2>${weeks(list)}<p>최근 4주는 ${plan ? `계획 ${plan}번 중 <b>${n}번</b> 운동했습니다.` : '계획이 없습니다.'}${up && before ? ` 그 전 4주에는 ${before}번입니다.` : ''}</p><p class="soft">원판 한 장이 운동 한 번입니다. 점선은 하지 않았거나 아직 남은 계획입니다.</p>${mood.length ? `<div class="moods">${mood.map(([x,l]) => `<span class="tag">${x} <b>${l.length}번</b>${x === EFFORT[3] ? ` (${l.map(w => short(w.date)).join(', ')})` : ''}</span>`).join('')}</div>` : ''}</section>
+  <section class="card"><h2>운동별 기록</h2>${cur ? `<label>볼 운동<select id="pick">${group('운동', all.filter(o => !o.wod && !o.max))}${group('와드', all.filter(o => o.wod))}${group('최고 기록', all.filter(o => o.max))}</select></label>${trend(cur)}` : '<div class="empty">운동을 체크하면 여기에 그래프가 생깁니다.</div>'}</section>${demoNote()}</main>`;
+}
+
+// 바벨 한쪽에 끼울 원판. 국제 규격 색. 딱 맞지 않으면 null
+const DISCS = [[25,'#d3232b',84,13],[20,'#2159b8',84,12],[15,'#efb810',76,11],[10,'#2c8a4b',64,10],[5,'#eceef1',46,9],[2.5,'#d3232b',38,7],[2,'#2159b8',34,7],[1.5,'#efb810',31,6],[1,'#2c8a4b',28,6],[.5,'#eceef1',25,5]];
+const barKg = () => ls.get('training-bar') === 15 ? 15 : 20;
+function side(kg) { let q = Math.round((kg - barKg()) / 2 * 100) / 100; if (q < 0) return null; const out = []; for (const d of DISCS) while (q >= d[0] - 1e-6) { out.push(d); q = Math.round((q - d[0]) * 100) / 100; } return q < 1e-6 && out.length < 13 ? out : null; }
+function barbell(kg, u) {
+  const p = u === 'kg' ? side(kg) : null; let x = 214;
+  const note = u !== 'kg' ? '바벨 그림은 kg 기록에만 나옵니다' : kg < barKg() ? `${barKg()}kg 바보다 가볍습니다` : !p ? '원판으로 딱 맞출 수 없는 무게입니다' : p.length ? `한쪽에 ${p.map(d => d[0]).join(' + ')}kg` : `${barKg()}kg 빈 바`;
+  const one = p ? p.map(([,c,h,w]) => { const q = `<rect x="${x}" y="${50-h/2}" width="${w}" height="${h}" rx="3" fill="${c}"/><rect x="${x}" y="${50-h/2}" width="${w}" height="${h}" rx="3" fill="url(#ds)"/>`; x += w + 1.5; return q; }).join('') : '';
+  const half = `<rect x="206" y="44" width="${Math.max(x + 16 - 206, 90)}" height="12" rx="2" fill="#c3c7ce"/><rect x="204" y="38" width="9" height="24" rx="2" fill="#9a9fa9"/>${one}`, W = Math.max(x + 24, 310);
+  return `<div class="load"><div class="n">${fix(kg)}<em>${u}</em></div>${p ? `<svg viewBox="${320 - W} 0 ${W*2 - 320} 100" aria-hidden="true"><defs><linearGradient id="ds"><stop stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs><rect x="110" y="47" width="100" height="6" fill="#c3c7ce"/>${half}<g transform="translate(320) scale(-1 1)">${half}</g></svg>` : ''}<p>${note}</p></div>`;
+}
+const needed = member => [...new Set(of(member).filter(w => w.date >= add(today(), -28)).flatMap(w => w.exercises.filter(isPct).map(e => refOf(e, member))).filter(Boolean))];
+function liftRows(member) { const have = liftNames(member), has = l => have.some(h => norm(h) === norm(l)), need = needed(member).filter(l => !has(l)), std = LIFTS.map(l => l[0]); return { need, have:[...std.filter(has).map(l => have.find(h => norm(h) === norm(l))), ...have.filter(h => !std.some(l => norm(l) === norm(h)))], rest:std.filter(l => !has(l) && !need.includes(l)) }; }
+function candidates(member) { // 기준보다 무겁게 든 세트. 이름이 종목과 정확히 같을 때만, 저장은 본인이 확인하고 누름
+  const best = new Map(), skip = ls.get('training-leave:' + member) || {};
+  for (const w of of(member)) for (const e of w.exercises) { const r = w.log?.entries[e.id]; if (isWod(e) || !some(r)) continue; const lift = canon(e.name), m = maxOf(member, lift), t = m && w.date >= m.date ? top1(r) : null; if (!t || t.pc || !['kg','lb'].includes(t.u) || toKg(t.v, t.u) < toKg(m.weight, m.unit) + .25) continue; const o = best.get(norm(lift)); if (!o || toKg(t.v, t.u) > toKg(o.v, o.u)) best.set(norm(lift), { lift:m.lift, date:w.date, v:t.v, u:t.u, reps:t.reps, m, key:w.date + t.v + t.u }); }
+  return [...best].filter(([k, c]) => skip[k] !== c.key).map(x => x[1]);
+}
+function formRows() { // 한 번에 고치기: 손댄 줄만 저장 대상
+  const f = ui.form, id = sid(), { need, have, rest } = liftRows(id);
+  const row = (lift, v, u, x) => { const m = lift && maxOf(id, lift), same = m && histOf(id, lift).find(q => q.date === f.date) || m, q = weigh(v, u), touched = x ? !!(lift || String(v).trim()) : String(v).trim() !== '' && !(same && q && q.v === +same.weight && q.u === same.unit); return { lift, v, u:q ? q.u : u, m, touched, ok:!!(lift && q), q, x }; };
+  return [...[...need, ...have, ...rest].map(l => { const m = maxOf(id, l), o = f.rows[l] || {}; return row(l, o.v ?? (m ? String(+m.weight) : ''), o.u ?? (m ? m.unit : 'kg')); }), ...f.extra.map((o, i) => ({ ...row(canon(o.lift), o.v, o.u, true), raw:o.lift, i }))];
+}
+const formList = () => !ui.form ? [] : [...new Map(formRows().filter(x => x.touched && x.ok).map(x => [norm(x.lift), { member_id:sid(), lift:x.lift.slice(0, 60), date:ui.form.date, weight:x.q.v, unit:x.q.u }])).values()];
+const warnOf = x => { if (!x.touched) return ''; if (!x.ok) return x.lift ? '무게를 숫자로 적어 주세요' : '종목 이름을 적어 주세요'; const m = x.m; if (!m) return ''; if (ui.form.date < m.date) return `${short(m.date)} 기록이 더 최근이라 프로그램 무게는 바뀌지 않습니다`; const a = toKg(x.q.v, x.q.u), b = toKg(m.weight, m.unit); return a < b ? `지금 ${+m.weight}${m.unit}보다 낮습니다. 저장하면 프로그램 무게도 내려갑니다` : a > b * 1.2 ? `지금 ${+m.weight}${m.unit}보다 20% 넘게 높습니다. 숫자를 확인해 주세요` : ''; };
+function formInput(t) {
+  const f = ui.form, k = t.dataset.b, l = t.dataset.l, i = t.dataset.x;
+  if (k === 'date') f.date = t.value; else if (i !== undefined) f.extra[i][k === 'name' ? 'lift' : k] = t.value; else (f.rows[l] ||= {})[k] = t.value;
+  if (l && k === 'u' && f.rows[l].v === undefined) f.rows[l].v = t.closest('.fr').querySelector('[data-b=v]').value;
+  const all = formRows(); document.querySelectorAll('.fr').forEach((q, n) => { const x = all[n]; q.classList.toggle('on', x.touched); q.querySelector('.check').textContent = warnOf(x); });
+  const n = formList().length, b = $('#formsave'); b.textContent = n ? `${n}개 저장하기` : '바꾼 기록이 없습니다'; b.disabled = !n;
+}
+function bestView(member) {
+  const self = member === db.me.id, title = head(self ? '내 기록' : `${whoseName(member)}님의 최고 기록`, '프로그램의 % 무게를 이 숫자로 계산합니다');
+  if (!db.maxes) return title + `<main class="w">${backRow(member)}<div class="empty">${db.needRec ? 'Supabase에서 records.sql을 실행하면 켤 수 있습니다.' : '기록을 불러오지 못했습니다. 새로고침해 주세요.'}</div>${demoNote()}</main>`;
+  const { need, have } = liftRows(member); if (!have.length && !ui.form) ui.form = { date:today(), rows:{}, extra:[] };
+  if (ui.form) {
+    const n = formList().length, U = (x, a) => `<select data-b="u" ${a} aria-label="단위">${['kg','lb'].map(u => `<option ${x.u === u ? 'selected' : ''}>${u}</option>`).join('')}</select>`;
+    return title + `<main class="w">${backRow(member)}<section class="card form"><p>${have.length ? '바꿀 것만 고치세요. 바꾼 줄만 저장됩니다.' : '한 번에 들 수 있는 가장 무거운 무게를 적어 주세요. 아는 것만 적어도 됩니다.'}</p><label class="unit when">기록한 날<input type="date" data-b="date" max="${today()}" value="${ui.form.date}"></label>
+    <div class="list">${formRows().map(x => { const a = x.x ? `data-x="${x.i}"` : `data-l="${esc(x.lift)}"`, name = x.x ? '추가한 종목' : x.lift; return `<div class="fr ${x.touched ? 'on' : ''}">${x.x ? `<input data-b="name" ${a} maxlength="60" placeholder="예: 파워스내치" aria-label="종목 이름" value="${esc(x.raw)}">` : `<div><b>${esc(x.lift)}</b>${need.includes(x.lift) ? '<span class="soft">프로그램에 필요합니다</span>' : x.m ? `<span class="soft">${nice(x.m.date)}</span>` : ''}</div>`}<input data-b="v" ${a} inputmode="decimal" maxlength="10" autocomplete="off" placeholder="0" aria-label="${esc(name)} 무게" value="${esc(x.v)}">${U(x, a)}<p class="check">${esc(warnOf(x))}</p></div>`; }).join('')}</div>
+    <button data-a="addlift">다른 종목 넣기</button></section><div class="dock"><button class="pri" id="formsave" data-a="saveform" ${n ? '' : 'disabled'}>${n ? `${n}개 저장하기` : '바꾼 기록이 없습니다'}</button>${have.length ? '<button data-a="noform">취소</button>' : ''}</div>${demoNote()}</main>`;
+  }
+  const open = l => { const h = histOf(member, l), m = h[h.length-1], pc = ui.pc || 100, W = +m.weight; return `<div class="more">${barbell(near(W * pc / 100, m.unit), m.unit)}
+    <div class="pcs">${[100,95,90,85,80,75,70,65,60,55,50,40].map(q => `<button data-a="pc" data-v="${q}" aria-pressed="${q === pc}"><span>${q}%</span><b>${near(W * q / 100, m.unit)}</b></button>`).join('')}</div>
+    ${m.unit === 'kg' ? `<div class="row bars"><span class="soft">바 무게</span>${[20,15].map(q => `<button data-a="bar" data-v="${q}" aria-pressed="${barKg() === q}">${q}kg</button>`).join('')}</div>` : ''}
+    ${h.length > 1 ? trend({ max:true, list:h.map(x => ({ date:x.date, t:{ v:+x.weight, u:x.unit, reps:'' } })) }).replace(/<details[\s\S]*$/, '') : ''}
+    <h3>지난 기록</h3><div class="past2">${[...h].reverse().map(x => `<div class="row sp"><span>${nice(x.date)}</span><b>${+x.weight}${x.unit}</b><span class="row"><button class="txt" data-a="fixmax" data-v="${esc(l)}" data-d="${x.date}">고치기</button><button class="txt del" data-a="nomax" data-v="${esc(l)}" data-d="${x.date}">지우기</button></span></div>`).join('')}</div></div>`; };
+  return title + `<main class="w">${backRow(member)}${candidates(member).map(c => `<div class="cand"><p><b>${esc(c.lift)} ${c.v}${c.u}</b>${c.reps ? ` × ${esc(c.reps)}${unit(c.reps, '회')}` : ''}로 기록됐습니다 (${short(c.date)}). 지금 기준 ${+c.m.weight}${c.m.unit}보다 무겁습니다.</p><div class="row"><button class="pri" data-a="take" data-v="${esc(c.lift)}">기준으로 저장</button><button data-a="leave" data-v="${esc(c.lift)}">그냥 두기</button></div></div>`).join('')}
+  ${need.length ? `<div class="note"><span>프로그램에 필요한 기록이 비어 있습니다: ${need.map(esc).join(', ')}</span><button data-a="form">넣기</button></div>` : ''}
+  <section class="lifts">${have.map(l => { const h = histOf(member, l), m = h[h.length-1], p = h[h.length-2], top = h.reduce((a,b) => toKg(b.weight, b.unit) > toKg(a.weight, a.unit) ? b : a), d = p && p.unit === m.unit ? Math.round((m.weight - p.weight) * 10) / 10 : 0, on = ui.lift === l; return `<div class="lift ${on ? 'on' : ''}"><button data-a="lift" data-v="${esc(l)}" aria-expanded="${on}"><span class="nm"><b>${esc(l)}</b><span class="soft">${nice(m.date)}${d ? `, ${d > 0 ? '+' : '−'}${fix(Math.abs(d))}${m.unit}` : ''}${top !== m && toKg(top.weight, top.unit) > toKg(m.weight, m.unit) ? `<br>가장 높았던 기록 ${+top.weight}${top.unit}` : ''}</span></span><span class="n">${+m.weight}<em>${m.unit}</em></span><i aria-hidden="true"></i></button>${on ? open(l) : ''}</div>`; }).join('')}</section>
+  <p class="soft">종목을 누르면 % 무게와 끼울 원판을 볼 수 있습니다. 가장 최근 날짜의 기록이 계산 기준입니다.</p><div class="dock"><button class="pri" data-a="form">한 번에 고치기</button></div>${demoNote()}</main>`;
 }
 const read = e => { const h = e.target.closest?.('.hit'); if (!h) return; const c = h.closest('.chart'); c.querySelector('.read').textContent = h.dataset.r; c.querySelectorAll('[data-m]').forEach(q => q.classList.toggle('on', q.dataset.m === h.dataset.n)); };
 for (const k of ['pointerover','click','focusin']) document.addEventListener(k, read);
 function detailView() {
   const p = db.members.find(x=>x.id===ui.member), list = of(p.id), now = list.filter(w=>w.date===ui.date), m = monday(ui.date), wk = list.filter(w=>w.date>=m&&w.date<=add(m,6)), n = wk.filter(w=>w.log?.submitted).length;
   return head(esc(p.name), wk.length ? '이 주 운동 완료' : '이 주에는 프로그램이 없습니다', n, wk.length) +
-  `<main class="w"><div class="row sp"><button data-a="home">회원 목록</button><button data-a="stats">변화 보기</button></div><div class="row"><button class="txt" data-a="rename">이름 바꾸기</button>${store.live && db.maxes ? '<button class="txt" data-a="newpw">비밀번호 새로 정하기</button>' : ''}</div>${db.canActive?`<div class="row sp"><span>${live(p)?'현재 운동 중인 회원':'쉬고 있는 회원'}</span>${sw('active', p.id, live(p), live(p)?'활성':'비활성', '활성 회원')}</div>`:''}${weekNav()}${days(list)}
+  `<main class="w"><div class="row sp"><button data-a="home">회원 목록</button></div><div class="row two"><button data-a="sub" data-v="stats">변화 보기</button><button data-a="sub" data-v="best">최고 기록</button></div><div class="row"><button class="txt" data-a="rename">이름 바꾸기</button>${store.live && db.maxes ? '<button class="txt" data-a="newpw">비밀번호 새로 정하기</button>' : ''}</div>${db.canActive?`<div class="row sp"><span>${live(p)?'현재 운동 중인 회원':'쉬고 있는 회원'}</span>${sw('active', p.id, live(p), live(p)?'활성':'비활성', '활성 회원')}</div>`:''}${weekNav()}${days(list)}
   ${addRow()}
   ${now.map(w => { const l = w.log; return `<section class="card box"><div class="row sp"><h2>${esc(w.title)}</h2><span class="tag ${waiting(w)?'todo':''}">${l?.submitted?(waiting(w)?'코멘트 대기':'확인 완료'):unsent(w)?'안 보냄':l?'진행 중':'아직 안 함'}</span></div>${w.note?`<p>${esc(w.note)}</p>`:''}
     ${cmp(w)}
@@ -702,7 +778,7 @@ const sure = (b, text) => b.dataset.sure ? true : (() => { const old = b.innerHT
 function draw(top) {
   if (ui.tab === 'coach' && db && !db.coach) Object.assign(ui, { tab:'home', date:today() }); // 공개가 꺼지면 내 운동으로
   if (ui.member && db && !db.members.some(m=>m.id===ui.member)) { ui.member = null; ui.view = 'home'; }
-  $('#app').innerHTML = !db ? loginView() : ui.view==='ask' ? askView(ui.ask) : db.me.role==='member' ? (ui.tab==='coach' && db.coach ? coachView() : ui.tab==='stats' ? statsView(db.me.id) : memberView()) : ui.view==='edit' ? editView() : ui.view==='mine' ? memberView() : ui.view==='share' ? shareView() : ui.view==='stats' ? statsView(ui.tab === 'stats' ? db.me.id : ui.member) : ui.view==='detail' ? detailView() : homeView();
+  $('#app').innerHTML = !db ? loginView() : ui.view==='ask' ? askView(ui.ask) : db.me.role==='member' ? (ui.tab==='coach' && db.coach ? coachView() : ui.tab==='stats' ? statsView(db.me.id) : ui.tab==='best' && db.maxes ? bestView(db.me.id) : memberView()) : ui.view==='edit' ? editView() : ui.view==='mine' ? memberView() : ui.view==='share' ? shareView() : ui.view==='stats' ? statsView(sid()) : ui.view==='best' ? bestView(sid()) : ui.view==='detail' ? detailView() : homeView();
   sync(); if (top) scrollTo(0,0);
 }
 const go = (view, top=true) => { ui.view = view; draw(top); };
@@ -738,11 +814,15 @@ const act = {
   day(v) { ui.date = v; draw(); },
   tab(v, b) {
     if (ui.view === 'edit' && ui.dirty && !sure(b, '저장 안 하고 이동')) return;
-    Object.assign(ui, { tab:v, stats:false, pick:'', member:null, date:today(), edit:null, dirty:false }); go(base());
+    if (ui.form && formList().length && !sure(b, '저장 안 하고 이동')) return;
+    Object.assign(ui, { tab:v, sub:'', pick:'', form:null, lift:'', member:null, date:today(), edit:null, dirty:false }); go(base());
   },
-  home() { ui.member = null; ui.stats = false; go('home'); },
-  stats() { if (db.me.role === 'member') return act.tab('stats'); if (ui.tab === 'mine') return act.tab('stats'); ui.stats = true; ui.pick = ''; go('stats'); },
-  back() { ui.stats = false; go('detail'); },
+  home(_, b) { if (ui.form && formList().length && !sure(b, '저장 안 하고 이동')) return; Object.assign(ui, { member:null, sub:'', form:null }); go('home'); },
+  sub(v, b) { // 내 변화·내 기록. 트레이너가 회원을 보고 있으면 그 회원 것
+    if (ui.form && formList().length && !sure(b, '저장 안 하고 이동')) return;
+    if (db.me.role === 'member' || ui.tab !== 'home') { ui.form = null; return act.tab(v, b); }
+    Object.assign(ui, { sub:v === 'detail' ? '' : v, pick:'', form:null, lift:'' }); go(v);
+  },
   off() { ui.off = !ui.off; draw(); },
   async active(v, b) { const p = db.members.find(m => m.id === v), on = !live(p); b.disabled = true; if (await save(() => store.setActive(v, on), on ? '활성 회원으로 바꿨습니다' : '비활성 회원으로 옮겼습니다')) { (db.members.find(m => m.id === v) || p).active = on; draw(); } else b.disabled = false; },
   async share(v, b) { const on = !db.shares.includes(v); b.disabled = true; if (await save(() => store.share(v, on), on ? '내 운동을 공개했습니다' : '공개를 껐습니다')) { db.shares = db.shares.filter(x => x !== v).concat(on ? v : []); draw(); } else b.disabled = false; },
@@ -750,7 +830,7 @@ const act = {
   drop() { for (const k in box) if (box[k].dead) delete box[k]; keepBox(); refresh(true).catch(() => {}); },
   draft() { const d = ls.get('training-draft'); const my = d.w.member_id === db.me.id; ui.tab = my ? 'mine' : 'home'; ui.member = my ? null : d.w.member_id; ui.date = d.w.date; openEdit(d.w, d.fresh, true, d.raw, d.order, d.next); },
   nodraft(_, b) { if (sure(b, '한 번 더 누르면 지움')) { ls.set('training-draft'); draw(); } },
-  open(v, b) { ui.stats = false; ui.member = b.dataset.m; ui.date = v; go('detail'); },
+  open(v, b) { ui.sub = ''; ui.form = null; ui.member = b.dataset.m; ui.date = v; go('detail'); },
   new() { openEdit({ id:uid(), member_id:who(), date:ui.date, title:'', note:'', exercises:[blank()] }, true); },
   edit(v) { openEdit(strip(copy(get(v))), false); },
   dup(v) { const w = get(v); openEdit(clone(w, add(w.date, 7)), true); },
@@ -822,13 +902,22 @@ const act = {
   rename() { const p = db.members.find(m=>m.id===ui.member); ui.ask = { title:'이름 바꾸기', sub:'회원 화면에도 이 이름이 보입니다', label:'이름', type:'text', value:p.name, min:1, max:40, async run(v) { if (await save(() => store.rename(p.id, v), '이름을 바꿨습니다')) { p.name = v; return true; } } }; go('ask'); },
   wordy() { const v = $('#email').value; ls.set('training-login', wordy() ? null : 'word'); ui.bad = false; draw(); $('#email').value = v; $(v ? '#pass' : '#email').focus(); },
   newpw() { const p = db.members.find(m=>m.id===ui.member); ui.ask = { title:'비밀번호 새로 정하기', sub:`${esc(p.name)}님의 비밀번호를 바꿉니다`, label:'생년월일 6자리', pin:true, hint:'1990년 1월 2일이면 900102입니다. 저장하면 예전 비밀번호로는 로그인할 수 없습니다. 이미 로그인된 휴대폰은 그대로 쓸 수 있습니다.', async run(v) { return save(() => store.setPassword(p.id, v), '비밀번호를 바꿨습니다. 회원에게 알려 주세요'); } }; go('ask'); },
-  max(v) { const id = sid(), m = v && maxOf(id, v); ui.ask = { title:v ? `${esc(v)} 최고 기록` : '다른 운동 최고 기록', sub:'한 번에 들 수 있는 가장 무거운 무게', label:v ? '무게' : '운동 이름과 무게', type:'text', min:1, max:80, value:m ? `${+m.weight}${m.unit}` : '', attr:v ? 'inputmode="text" placeholder="예: 60 또는 135lb"' : 'placeholder="예: 파워스내치 50kg"', hint:'단위를 안 적으면 kg입니다. 오늘 날짜로 저장되고, 예전 기록은 그래프에 남습니다.', async run(t) {
-    const q = /^(.*?)\s*(\d+(?:\.\d+)?)\s*(kg|킬로|키로|lbs?|파운드)?$/i.exec(t.trim()), lift = v || canon(q?.[1] || '').slice(0, 60), n = +(q?.[2] || 0);
-    if (!q || (v ? q[1] : !lift) || !(n > 0 && n < 2000)) { say(v ? '무게를 숫자로 적어 주세요. 예: 60' : '운동 이름과 무게를 함께 적어 주세요. 예: 파워스내치 50kg'); return false; }
-    const x = { member_id:id, lift, date:today(), weight:n, unit:/^(lb|파)/i.test(q[3] || '') ? 'lb' : 'kg' };
-    if (await save(() => store.saveMax(x), '최고 기록을 저장했습니다')) { db.maxes = db.maxes.filter(o => !(o.member_id === id && o.lift === lift && o.date === x.date)).concat(x); return true; }
-  } }; go('ask'); },
-  async nomax(v, b) { const m = maxOf(sid(), v); if (!sure(b, `${nice(m.date)} 기록 지우기`)) return; b.disabled = true; if (await save(() => store.removeMax(m), '지웠습니다')) { db.maxes = db.maxes.filter(o => o !== m); draw(); } else b.disabled = false; },
+  lift(v) { ui.lift = ui.lift === v ? '' : v; ui.pc = 100; draw(); },
+  pc(v) { ui.pc = +v; draw(); },
+  bar(v) { ls.set('training-bar', +v); draw(); },
+  form() { ui.form = { date:today(), rows:{}, extra:[] }; ui.lift = ''; draw(true); },
+  noform(_, b) { if (formList().length && !sure(b, '한 번 더 누르면 취소')) return; ui.form = null; draw(true); },
+  addlift() { ui.form.extra.push({ lift:'', v:'', u:'kg' }); draw(); const q = [...document.querySelectorAll('[data-b=name]')].pop(); if (q) q.focus(); },
+  async saveform(_, b) {
+    const f = ui.form, bad = formRows().find(x => x.touched && !x.ok); if (bad) return say(bad.lift ? `${bad.lift} 무게를 확인해 주세요` : '추가한 종목의 이름을 적어 주세요');
+    if (!f.date || f.date > today()) return say('기록한 날은 오늘이나 지난 날이어야 합니다');
+    const list = formList(); if (!list.length) return; b.disabled = true;
+    if (await keepMax(list, `${list.length}개를 저장했습니다. 프로그램 무게도 새로 계산했습니다`)) { ui.form = null; draw(true); } else b.disabled = false;
+  },
+  async take(v, b) { const c = candidates(sid()).find(x => x.lift === v); if (!c) return; b.disabled = true; if (await keepMax([{ member_id:sid(), lift:c.lift, date:c.date, weight:c.v, unit:c.u }], `${c.lift} 기준을 바꿨습니다`)) draw(); else b.disabled = false; },
+  leave(v) { ls.set('training-leave:' + sid(), { ...(ls.get('training-leave:' + sid()) || {}), [norm(v)]:candidates(sid()).find(x => x.lift === v)?.key }); draw(); },
+  fixmax(v, b) { const id = sid(), m = histOf(id, v).find(x => x.date === b.dataset.d); ui.ask = { title:esc(v), sub:`${nice(m.date)} 기록을 고칩니다`, label:'무게', type:'text', min:1, max:20, value:`${+m.weight}${m.unit}`, attr:'placeholder="예: 60 또는 135lb"', hint:'단위를 안 적으면 kg입니다.', async run(t) { const q = weigh(t, 'kg'); if (!q) { say('무게를 숫자로 적어 주세요. 예: 60'); return false; } return keepMax([{ ...m, weight:q.v, unit:q.u }], '고쳤습니다'); } }; go('ask'); },
+  async nomax(v, b) { const m = histOf(sid(), v).find(x => x.date === b.dataset.d); if (!sure(b, '한 번 더 누르면 지움')) return; b.disabled = true; if (await save(() => store.removeMax(m), '지웠습니다')) { db.maxes = db.maxes.filter(o => o !== m); draw(); } else b.disabled = false; },
   pw() { ui.ask = { title:'비밀번호 변경', sub:db.me.role === 'member' ? '숫자 6자리로 정해 주세요' : '8자 이상으로 정해 주세요', label:'새 비밀번호', type:'password', pin:db.me.role === 'member', min:8, async run(v) { const { error } = await store.sb.auth.updateUser({ password:v }); say(error ? '바꾸지 못했습니다. 다른 비밀번호로 해보거나 다시 로그인해 주세요.' : '비밀번호를 바꿨습니다'); return !error; } }; go('ask'); },
   async out(_, b) {
     const yes = b.dataset.sure; // 저장을 다시 시도하는 동안 확인 문구가 풀려도 두 번째 누름을 인정
@@ -842,6 +931,7 @@ document.addEventListener('input', e => {
   const t = e.target, k = t.dataset.k;
   if (t.dataset.pin !== undefined) { pinned(t); if (t.id === 'pass' && t.value.length === 6) $('#login .pri').click(); return; } // 여섯 자리를 채우면 바로 로그인
   if (t.id === 'raw') { ui.raw = t.value; keepDraft(); }
+  if (t.dataset.b) return formInput(t);
   if (t.dataset.fb) { ui.drafts[t.dataset.fb] = t.value; ls.set('training-fb:' + boxOf, ui.drafts); }
   if (k) { const i = t.closest('[data-i]')?.dataset.i; if (t.dataset.s) ui.edit.exercises[i].rows[t.dataset.s][k === 'rr' ? 'reps' : 'weight'] = t.value; else (i === undefined ? ui.edit : ui.edit.exercises[i])[k] = t.value; keepDraft(); if (i !== undefined) { const g = t.closest('[data-i]').querySelector('.goal'); if (g) g.innerHTML = goal(ui.edit.exercises[i]); } }
   if (t.dataset.f) record(t);
@@ -864,6 +954,7 @@ document.addEventListener('change', e => {
   }
   if (t.id === 'order') { ui.order = t.value; keepDraft(); $('.memo b').textContent = `5x3은 ${ui.order ? '5세트, 3개씩' : '5개씩 3세트'}`; }
   if (t.dataset.k === 'unit') { const c = t.closest('[data-i]'); relabel(c, ui.edit.exercises[c.dataset.i]); const f = c.querySelector('.ref'); if (f) f.hidden = t.value !== '%'; }
+  if (t.dataset.b === 'date') draw();
   if (t.id === 'pick') { ui.pick = t.value; draw(); }
 });
 const putSets = (w, e, x, wait) => { if (x.rows) Object.assign(x, flat(x)); const b = isPct(x) && baseOf(w, e, w.log?.entries[e.id]); if (b) x.base = b; put(w, { entries:{ [e.id]: some(x) || amount(x) !== amount(e) ? x : null } }, wait); };
