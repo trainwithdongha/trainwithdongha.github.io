@@ -171,10 +171,10 @@ const maxOf = (member, lift, on) => { const l = histOf(member, lift); return on 
 const pct = v => /^(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?%?(\+?)$/.exec(String(v).trim());
 const isPct = x => !isWod(x) && loads(x).some(v => (x.unit === '%' || /%/.test(v)) && pct(v));
 const refOf = (e, member) => e.ref === '-' ? '' : e.ref || (maxOf(member, canon(e.name)) ? canon(e.name) : guess(e.name));
-const near = (v, u) => u === 'lb' ? Math.round(v) : Math.round(v * 2) / 2; // 0.5kg, 1lb 단위
+const near = (v, u) => u === 'lb' ? Math.max(5, Math.round(v / 5) * 5) : Math.round(v * 2) / 2; // 0.5kg, 5lb 단위로 반올림
 function calc(x, base) { // "36/39/42kg"
   if (!base || !isPct(x)) return '';
-  const l = loads(x).map(v => { const m = x.unit === '%' || /%/.test(v) ? pct(v) : null; return m ? near(m[1] * base.weight / 100, base.unit) + (m[2] ? '~' + near(m[2] * base.weight / 100, base.unit) : '') + m[3] : v || '-'; });
+  const l = loads(x).map(v => { const m = x.unit === '%' || /%/.test(v) ? pct(v) : null; if (!m) return v || '-'; const a = near(m[1] * base.weight / 100, base.unit), b = m[2] ? near(m[2] * base.weight / 100, base.unit) : a; return a + (b !== a ? '~' + b : '') + m[3]; });
   return same(l) + base.unit;
 }
 const baseOf = (w, e, r) => w.date < today() && r?.base || (m => m ? { lift:m.lift, weight:+m.weight, unit:m.unit } : r?.base)(maxOf(w.member_id, refOf(e, w.member_id), w.date < today() ? w.date : '')); // 지난 운동은 그때의 기준
