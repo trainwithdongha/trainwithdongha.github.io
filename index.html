@@ -121,7 +121,7 @@ const amount = x => isWod(x) ? x.wod : 'result' in x ? x.result || '완료' : pa
 const big = x => isWod(x) ? `<div class="wod">${esc(x.wod)}</div>` : 'result' in x ? `<span class="wod">${esc(x.result || '완료')}</span>` : parts(x).map(([v,u]) => `<span class="${String(v).length < 9 ? 'u' : ''}">${esc(v)}<em>${unit(v,u)}</em></span>`).join(' ') || '자유롭게';
 const lines = x => x.rows?.length && amount({ rows:x.rows }).includes('/') ? x.rows.map((q,i) => `<div><em class="st">${i+1}세트</em> ${big({ ...q, unit:x.unit })}</div>`).join('') : big(x);
 const setRows = (rows, attr, u) => rows.map((q,i) => `<div class="setr"><b>${i+1}세트</b><label>횟수·시간<input ${attr}="rr" data-s="${i}" aria-label="${i+1}세트 횟수" maxlength="20" value="${esc(q.reps)}"></label><label><span class="wu">무게(${u})</span><input ${attr}="rw" data-s="${i}" aria-label="${i+1}세트 무게" inputmode="decimal" maxlength="20" value="${esc(q.weight)}"></label></div>`).join('');
-const hint = v => /amrap/i.test(v) ? '예: 5라운드 + 12개' : /for\s+time|rft|포\s?타임|^\d+(-\d+){2}|^\d+\s*(rounds?|라운드)/im.test(v) ? '예: 8분 32초, 35lb' : '예: 전부 성공, 35lb';
+const hint = v => /amrap/i.test(v) ? ['몇 라운드 했나요?','예: 5라운드 + 12개'] : /for\s+time|rft|포\s?타임|^\d+(-\d+){2}|^\d+\s*(rounds?|라운드)/im.test(v) ? ['얼마나 걸렸나요?','예: 8분 32초, 35lb'] : ['어떻게 했나요?','예: 전부 성공, 35lb'];
 const link = u => /^https?:\/\//i.test(u||'') ? `<a href="${esc(u)}" target="_blank" rel="noopener">자세 영상</a>` : '';
 const EFFORT = ['가벼웠어요','적당했어요','힘들었어요','통증이 있었어요'];
 
@@ -336,7 +336,7 @@ function memberView() {
   <main class="w">${self?draftNote():''}${top}${days(list)}${self?addRow():''}${now.map(w => { const l = w.log, out = !!box[w.id]?.submitted;
     return `<section class="card" data-w="${w.id}">${now.length>1||l?.submitted?`<div class="row sp"><h2>${esc(w.title)}</h2>${l?.submitted?`<span class="tag">${self?(out?'저장 전':'완료'):out?'전달 전':'보냄'}</span>`:''}</div>`:''}${comment(w)}${w.note?`<p>${esc(w.note)}</p>`:''}
     <div class="list">${w.exercises.map(e => { const r = l?.entries[e.id] || {}, p = last(db.me.id, e.name, w.date, e.wod);
-      if (isWod(e)) return `<div class="ex" data-e="${e.id}"><div class="do"><div><label for="d${e.id}"><h3>${esc(e.name)}</h3></label>${big(e)}${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}${p||e.video?`<div class="soft">${p?`지난번 ${esc(amount(p))}`:''} ${link(e.video)}</div>`:''}</div><input type="checkbox" id="d${e.id}" data-f="done" aria-label="${esc(e.name)} 완료" ${r.done?'checked':''}></div><label>내 기록 (선택)<input id="res${e.id}" data-f="result" maxlength="100" autocomplete="off" placeholder="${hint(e.wod)}" value="${esc(r.result)}"></label></div>`;
+      if (isWod(e)) return `<div class="ex" data-e="${e.id}"><div class="do"><div><label for="d${e.id}"><h3>${esc(e.name)}</h3></label>${big(e)}${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}${p||e.video?`<div class="soft">${p?`지난번 ${esc(amount(p))}`:''} ${link(e.video)}</div>`:''}</div><input type="checkbox" id="d${e.id}" data-f="done" aria-label="${esc(e.name)} 완료" ${r.done?'checked':''}></div><label>와드 기록: ${hint(e.wod)[0]}<input id="res${e.id}" data-f="result" maxlength="100" autocomplete="off" placeholder="${hint(e.wod)[1]}" value="${esc(r.result)}"></label><p class="check ask" ${r.done && !r.result ? '' : 'hidden'}>기록을 남기면 다음에 같은 와드를 할 때 비교할 수 있어요.</p></div>`;
       const now = r.sets === undefined ? e : r, per = !!now.rows?.length || ui.per.has(e.id), changed = amount(now) !== amount(e);
       return `<div class="ex" data-e="${e.id}"><div class="do"><div><label for="d${e.id}"><h3>${esc(e.name)}</h3></label><div class="n">${lines(e)}</div>${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}${p||e.video?`<div class="soft">${p?`지난번 ${esc(amount(p))}`:''} ${link(e.video)}</div>`:''}</div><input type="checkbox" id="d${e.id}" data-f="done" aria-label="${esc(e.name)} 모든 세트 완료" ${r.done?'checked':''}></div><div class="ticks">${dots(ticks(r, setCount(now)))}</div>
       <details ${changed||ui.per.has(e.id)?'open':''}><summary><u>다르게 했어요</u></summary>${per ? setRows(expand(now), 'data-f', uOf(now)) + `<div class="row"><button data-a="setadd" data-v="${e.id}">세트 추가</button><button class="txt" data-a="setcut" data-v="${e.id}">마지막 세트 빼기</button></div>`
@@ -671,6 +671,7 @@ const act = {
   setn(id, f) { const w = db.workouts.find(x => x.exercises.some(e => e.id === id)), e = w.exercises.find(x => x.id === id), q = w.log?.entries[id], u = (q?.sets === undefined ? e : q).unit, x = { ...(u ? { unit:u } : {}), rows:expand(q?.sets === undefined ? e : q) }, t = ticks(q, x.rows.length); f(x.rows); pack(x, x.rows.map((_,i) => !!t[i])); ui.per.add(id); putSets(w, e, x, 900); draw(); },
   submit(v, b) {
     const w = get(v); if (!w.exercises.some(e => some(w.log?.entries[e.id])) && !sure(b, '체크한 운동이 없습니다. 그래도 '+(mine(w)?'마칠까요?':'보낼까요?'))) return;
+    if (w.exercises.some(e => isWod(e) && w.log?.entries[e.id]?.done && !w.log.entries[e.id].result) && !sure(b, '와드 기록이 비어 있습니다. 그래도 '+(mine(w)?'마칠까요?':'보낼까요?'))) return;
     put(w, { submitted:true, saved_at:new Date().toISOString() }); draw();
   },
   async feedback(v, b) {
@@ -760,7 +761,8 @@ function record(t) { // 건드린 항목만 저장: 완료했거나 목표와 �
   const card = t.closest('[data-w]'), w = get(card.dataset.w), row = t.closest('[data-e]'), f = t.dataset.f, had = !!w.log?.entries._e; let flip = false;
   if (row) {
     const e = w.exercises.find(x => x.id === row.dataset.e), all = row.querySelector('[data-f=done]'), was = !!w.log?.entries[e.id]?.done;
-    if (isWod(e)) { const result = row.querySelector('[data-f=result]').value.trim(), x = { done:all.checked, result }; flip = was !== x.done; put(w, { entries:{ [e.id]: some(x) ? x : null } }, f === 'done' ? 0 : 900); }
+    if (isWod(e)) { const result = row.querySelector('[data-f=result]').value.trim(), x = { done:all.checked, result }; flip = was !== x.done; put(w, { entries:{ [e.id]: some(x) ? x : null } }, f === 'done' ? 0 : 900);
+      row.querySelector('.ask').hidden = !x.done || !!result; if (f === 'done' && x.done && !result) row.querySelector('[data-f=result]').focus(); } // 완료하면 바로 기록을 적게 함
     else { const box = row.querySelector('.ticks'), v = k => [...row.querySelectorAll(`[data-f=${k}]`)].map(q => q.value.trim());
     const reps = v('rr'), kg = v('rw');
     const x = reps.length ? { rows:reps.map((q,i) => ({ reps:q, weight:kg[i] })) } : { sets:v('sets')[0], reps:v('reps')[0], weight:v('weight')[0] };
