@@ -112,6 +112,7 @@ button{touch-action:manipulation}.fold{padding:12px 0;gap:4px}.fold .row{flex-wr
 .veil{position:fixed;inset:0;z-index:20;background:#0007;border:0;border-radius:0;width:100%;height:100%}.bellbox{position:fixed;z-index:21;top:calc(64px + env(safe-area-inset-top));right:max(12px,calc((100vw - 920px)/2));width:min(420px,calc(100vw - 24px));max-height:min(560px,72vh);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 18px 50px #0005;display:grid;gap:10px;align-content:start;animation:pop .16s ease-out}@keyframes pop{from{opacity:0;transform:translateY(-8px)}}html:has(.bellbox){overflow:hidden}
 #pull{position:fixed;z-index:15;top:calc(env(safe-area-inset-top) - 46px);left:50%;margin-left:-21px;width:42px;height:42px;border-radius:50%;background:var(--bg);box-shadow:0 3px 14px #0004;display:grid;place-items:center;pointer-events:none;opacity:0}#pull svg{width:22px;height:22px;fill:none;stroke:var(--blue);stroke-width:2.200;stroke-linecap:round}@media(prefers-reduced-motion:reduce){.bellbox{animation:none}}
 .bi{display:grid;grid-template-columns:10px 1fr;gap:12px;align-items:start;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:14px 0;font-weight:400}.bi i{width:9px;height:9px;border-radius:50%;margin-top:8px}.bi b{display:block;font-weight:500;color:var(--soft)}.bi .soft{font-size:14px}.bi.new i{background:var(--hot)}.bi.new b{font-weight:700;color:var(--ink)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#xpeek:empty{display:none}#xpeek{border-left:3px solid var(--blue);padding-left:14px}#xpeek .xr:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -464,7 +465,10 @@ function extraBox(w, last) { // 따로 한 운동 목록과 입력칸. 입력값
     <div class="theme"><span class="soft">무게 단위</span><div class="seg" role="group" aria-label="무게 단위">${[['','kg'],['lb','lb']].map(([v,t]) => `<button data-a="xunit" data-v="${v}" aria-pressed="${f.unit === v}">${t}</button>`).join('')}</div></div>
     <label>설명 (선택)<textarea data-p="tip" maxlength="500" rows="2" placeholder="거리, 속도, 느낌 등">${esc(f.tip)}</textarea></label><p class="soft">이름만 적어도 됩니다.</p>
     <div class="row"><button class="pri" data-a="xsave">${f.id ? '고친 내용 저장' : '저장'}</button><button data-a="xcancel">취소</button></div></div>` : '';
-  return `<div class="extra"><h3>따로 한 운동${l.length ? ` ${l.length}개` : ''}</h3>${l.length ? '' : '<p class="soft">정해진 운동 말고 더 한 것이 있으면 적어 주세요.</p>'}${l.map(x => f?.id === x.id ? form : `<div class="xr"><div><b>${esc(x.name)}</b>${extraSpec(x)}</div><span class="row"><button class="txt" data-a="xedit" data-v="${w.id}" data-x="${esc(x.id)}">고치기</button><button class="txt del" data-a="xdel" data-v="${w.id}" data-x="${esc(x.id)}">지우기</button></span></div>`).join('')}${f && !f.id ? form : can && !f ? `<button data-a="xnew" data-v="${w?.id || ''}">${l.length ? '하나 더 넣기' : '따로 한 운동 넣기'}</button>` : ''}</div>`;
+  const free1 = f?.raw === undefined ? form : `<div class="xf memo"><label>줄글로 쓰기<textarea id="xraw" data-p="raw" rows="4" maxlength="2000" placeholder="러닝 30분&#10;이두 컬 12x3 10kg&#10;요가">${esc(f.raw)}</textarea></label><p class="soft">한 줄에 운동 하나씩 적어 주세요. 이름만 적어도 되고, 12x3은 12개씩 3세트로 읽습니다.</p>
+    <div class="theme"><span class="soft">단위를 안 적으면</span><div class="seg" role="group" aria-label="단위를 안 적었을 때">${[['','kg'],['lb','lb']].map(([v,t]) => `<button data-a="xunit" data-v="${v}" aria-pressed="${f.unit === v}">${t}</button>`).join('')}</div></div>
+    <div id="xpeek" aria-live="polite">${minePeek(f)}</div><div class="row"><button class="pri" data-a="xsave">저장</button><button data-a="xcancel">취소</button><button class="txt" data-a="xform">칸에 나눠 적기</button></div></div>`;
+  return `<div class="extra"><h3>따로 한 운동${l.length ? ` ${l.length}개` : ''}</h3>${l.length ? '' : '<p class="soft">정해진 운동 말고 더 한 것이 있으면 적어 주세요.</p>'}${l.map(x => f?.id === x.id ? form : `<div class="xr"><div><b>${esc(x.name)}</b>${extraSpec(x)}</div><span class="row"><button class="txt" data-a="xedit" data-v="${w.id}" data-x="${esc(x.id)}">고치기</button><button class="txt del" data-a="xdel" data-v="${w.id}" data-x="${esc(x.id)}">지우기</button></span></div>`).join('')}${f && !f.id ? free1 : can && !f ? `<button data-a="xnew" data-v="${w?.id || ''}">${l.length ? '하나 더 넣기' : '따로 한 운동 넣기'}</button>` : ''}</div>`;
 }
 const extraSpec = x => `${parts(x).length ? `<span class="n">${big(x)}</span>` : ''}${x.tip ? `<p class="tip">${esc(x.tip)}</p>` : ''}`;
 const sendBox = w => mine(w) ? (w.log?.submitted ? '<p class="soft">운동을 마쳤습니다. 고친 내용은 자동으로 저장됩니다.</p>' : `<button class="pri" data-a="submit" data-v="${w.id}">운동 마치기</button>`) : w.log?.submitted && !w.log.entries._e ? `<p class="soft">${box[w.id]?.submitted ? '연결되면 자동으로 트레이너에게 보냅니다.' : '트레이너에게 보냈습니다. 고친 내용은 자동으로 저장됩니다.'}</p>` : `<button class="pri" data-a="submit" data-v="${w.id}">${w.log?.submitted?'수정했다고 알리기':'운동 마치고 기록 보내기'}</button>`;
@@ -513,7 +517,7 @@ function top1(r) { // 한 번의 운동에서 가장 높은 값과 그때 횟수
     return m ? { v:+m[1], u:(m[2] || uOf(x)).toLowerCase(), reps } : null; }).filter(q => q && q.v > 0);
   if (l.length) return l.reduce((a, b) => toKg(b.v, b.u) > toKg(a.v, a.u) ? b : a);
   if (R.some(q => /[%\d]/.test(q.weight))) return null;
-  const n = R.map(q => /^(\d+(?:\.\d+)?)\s*(회|초|분|m|km)?$/.exec(String(q.reps || '').trim())).filter(Boolean).map(m => ({ v:+m[1], u:m[2] || '회', reps:'' }));
+  const n = R.map(q => /^(\d+(?:\.\d+)?)\s*(회|초|분|m|km)?$/.exec(String(q.reps || '').trim().replace(/^(\d+(?:\.\d+)?)\s*시간(?:\s*(\d+)\s*분)?$/, (_, h, m) => `${h * 60 + +(m || 0)}분`))).filter(Boolean).map(m => ({ v:+m[1], u:m[2] || '회', reps:'' }));
   return n.length ? n.reduce((a, b) => b.v > a.v ? b : a) : null;
 }
 const liftNames = member => { const m = new Map(); for (const x of db.maxes || []) if (x.member_id === member && !m.has(norm(x.lift))) m.set(norm(x.lift), x.lift); return [...m.values()]; };
@@ -629,9 +633,9 @@ function detailView() {
 }
 
 // ---------- 줄글 읽기: "스내치 (2+2) 5세트 60kg" → 운동, 세트, 횟수, 무게 ----------
-const R = { d:'\\d+(?:\\.\\d+)?', n:'\\(?\\s*\\d+(?:(?:\\s*[+~]\\s*|-)\\d+)*\\s*\\)?', set:'세트|셋트|셋|sets?', rep:'회|개|번|reps?|렙', len:'초|분|sec|min|미터|km|m|걸음' };
+const R = { d:'\\d+(?:\\.\\d+)?', n:'\\(?\\s*\\d+(?:(?:\\s*[+~]\\s*|-)\\d+)*\\s*\\)?', set:'세트|셋트|셋|sets?', rep:'회|개|번|reps?|렙', len:'시간(?:\\s*\\d+\\s*분)?|초|분|sec|min|미터|km|m|걸음' };
 function readLine(src, order) { // 읽은 부분을 \x01로 지워 가며, 첫 숫자 앞은 이름, 남은 말은 신경 쓸 점
-  let s = src, sets = '', reps = '', weight = '', unit = '', wl = null, rl = null; const tip = [], warn = [];
+  let s = src, sets = '', reps = '', weight = '', unit = '', wl = null, rl = null, said = false; const tip = [], warn = [];
   const take = (re, f) => { const m = new RegExp(re, 'i').exec(s); if (!m || f(m) === false) return; const i = m.index + m[1].length, n = m[0].length - m[1].length; s = s.slice(0, i) + '\x01'.repeat(n) + s.slice(i + n); };
   const val = v => v.replace(/[()\s]/g, ''), isSet = u => new RegExp(`^(${R.set})$`, 'i').test(u || ''), isRep = u => new RegExp(`^(${R.rep})$`, 'i').test(u || '');
   const text = (v, u) => { v = val(v); u = (u || '').toLowerCase(); u = { sec:'초', min:'분', '미터':'m' }[u] || u; return !u || isRep(u) || u === '씩' ? (/[~-]/.test(v) ? v + '회' : v) : v + u; };
@@ -641,7 +645,7 @@ function readLine(src, order) { // 읽은 부분을 \x01로 지워 가며, 첫 �
   // 무게
   take(`(^|[^x\\d.])@?\\s*(${R.d}(?:(?:\\s*[/~]\\s*|-)${R.d})+)\\s*(kg|킬로|키로|lbs?|파운드|%|퍼센트)(?![a-wyz])`, m => { const v = m[2].replace(/\\s/g, ''); setUnit(m[3]); if (/^[\d./\s]+$/.test(v)) wl = v.split('/').map(q => q.trim()); else { weight = v.replace(/\s/g, '') + (unit || 'kg'); unit = ''; } });
   if (!weight && !wl) take(`(^|[^\\d.])@?\\s*(${R.d})(\\+?)\\s*(kg|킬로|키로|lbs?|파운드|%|퍼센트)(?![a-wyz])`, m => { weight = m[2]; setUnit(m[4]); if (m[3]) { weight += (unit || 'kg') + '+'; unit = ''; } });
-  function setUnit(u) { unit = /^(lb|파)/i.test(u) ? 'lb' : /^(%|퍼)/.test(u) ? '%' : ''; }
+  function setUnit(u) { said = true; unit = /^(lb|파)/i.test(u) ? 'lb' : /^(%|퍼)/.test(u) ? '%' : ''; }
   if (!weight && !wl) take('(^|[^a-z가-힣])(맨몸|바디\\s*웨이트|bodyweight|bw|빈\\s*바|빈\\s*봉)(?![a-z가-힣])', m => { weight = /^빈/.test(m[2]) ? '빈 바' : '맨몸'; });
   if (!weight && !wl) take(`(^|[^\\w])@\\s*(${R.d})(?![\\d.])`, m => { if (+m[2] <= 10) { tip.push('@' + m[2]); warn.push(`@${m[2]}는 무게로 읽지 않았어요`); } else weight = m[2]; });
   take('(^|[^\\d])\\(\\s*(\\d+)\\s*x\\s*(\\d+)\\s*\\)\\s*x\\s*(\\d+)(?![\\d.])', m => { reps = `${m[2]}x${m[3]}`; sets = m[4]; warn.push(`(${reps})을 적은 그대로 뒀어요`); });
@@ -680,7 +684,7 @@ function readLine(src, order) { // 읽은 부분을 \x01로 지워 가며, 첫 �
   }
   if (spec && !sets && reps) sets = '1';
   if (spec && !reps && !rows) warn.push('횟수가 없어요');
-  return { name, spec, sets, reps, weight, unit, rows, tip:[...rest, ...tip].join(', '), warn };
+  return { name, spec, sets, reps, weight, unit, rows, tip:[...rest, ...tip].join(', '), warn, bare:!!(weight || wl) && !said }; // bare: 무게에 단위를 안 적음
 }
 // ---------- 와드: 쪼개지 않고 적은 그대로 한 덩어리로 둠 ----------
 const SCHEME = /(?:^|[^a-z가-힣])(?:e\d*(?::\d+)?mom|for\s+time|rft|tabata|타바타|포\s?타임|every\s+\d|\d+\s*분\s*마다)(?![a-z])|\d\s*(?:초|s|sec)?\s*on(?![a-z]).*off/i;
@@ -723,7 +727,7 @@ function readDay(raws, order) {
     .replace(/\s*of\s+1\s*-?\s*rep\s*-?\s*max/i, '').replace(/(^|\s)at\s+(?=\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*(?:%|kg|lb))/gi, '$1@').trim();
   const line = l => readLine(l, order);
   const toRows = q => q.rows || Array.from({ length:Math.min(+q.sets || 1, 12) }, () => ({ reps:q.reps, weight:q.weight }));
-  const join = (a, b) => { if (a.sets && !a.reps && !a.rows && !isWod(a) && b.reps && !b.rows && b.sets === '1' && !(a.weight && b.weight)) { a.reps = b.reps; if (b.weight) { a.weight = b.weight; a.unit = b.unit; } a.warn = a.warn.filter(q => q !== '횟수가 없어요').concat(b.warn); a.tip = [a.tip, b.tip].filter(Boolean).join(', '); return true; } if (isWod(a) || a.unit !== b.unit && a.weight !== '' && b.weight !== '') return false; const r = [...toRows(a), ...toRows(b)]; if (r.length > 12) return false; const eq = r.every(q => q.reps === r[0].reps && q.weight === r[0].weight); Object.assign(a, { unit:a.unit || b.unit, sets:String(r.length), reps:r[0].reps, weight:r[0].weight, rows:eq ? undefined : r, tip:[a.tip, b.tip].filter(Boolean).join(', '), warn:[...new Set([...a.warn, ...b.warn])] }); return true; };
+  const join = (a, b) => { if (a.sets && !a.reps && !a.rows && !isWod(a) && b.reps && !b.rows && b.sets === '1' && !(a.weight && b.weight)) { a.reps = b.reps; if (b.weight) { a.weight = b.weight; a.unit = b.unit; a.bare = b.bare; } a.warn = a.warn.filter(q => q !== '횟수가 없어요').concat(b.warn); a.tip = [a.tip, b.tip].filter(Boolean).join(', '); return true; } if (isWod(a) || a.unit !== b.unit && a.weight !== '' && b.weight !== '') return false; const r = [...toRows(a), ...toRows(b)]; if (r.length > 12) return false; const eq = r.every(q => q.reps === r[0].reps && q.weight === r[0].weight); Object.assign(a, { bare:a.weight !== '' || a.rows ? a.bare : b.bare, unit:a.unit || b.unit, sets:String(r.length), reps:r[0].reps, weight:r[0].weight, rows:eq ? undefined : r, tip:[a.tip, b.tip].filter(Boolean).join(', '), warn:[...new Set([...a.warn, ...b.warn])] }); return true; };
   const keep = (l, prev = list[list.length-1]) => { if (!prev) out.note.push(l); else { const k = isWod(prev) ? 'wod' : 'tip'; prev[k] = [prev[k], l].filter(Boolean).join('\n'); } };
   const settle = first => { if (wait === null) return; if (first && !list.length && !out.title) out.title = wait.replace(/\s*:$/, ''); else if (first && /:$/.test(wait)) section = wait.replace(/\s*:$/, ''); else keep(wait); wait = null; };
   const push = q => { if (section) { q.tip = [section, q.tip].filter(Boolean).join(', '); section = ''; } list.push(q); };
@@ -784,6 +788,57 @@ function readDay(raws, order) {
   if (!out.title && list.length && isWod(list[0]) && (list.length === 1 || WODNAME.test(list[0].name))) out.title = list[0].name;
   return out;
 }
+
+// 회원이 줄글로 적은 따로 한 운동. 한 줄이 운동 하나이고, 숫자 없이 이름만 있어도 운동으로 봄
+const isTalk = l => l.length > 24 || /^[(*※]/.test(l) || /(?:[다요음임함]|[.!~ㅠㅜㅎㅋ])$/.test(l) && !/^\S{1,3}$/.test(l);
+function readMine(text) {
+  const out = [], named = name => ({ name, sets:'', reps:'', weight:'', unit:'', tip:'', warn:[] }), note = l => { const p = out[out.length-1]; if (p) p.tip = [p.tip, l].filter(Boolean).join('\n'); else out.push(named(l)); };
+  const whole = readText(text), all = whole.days.flatMap(d => d.list), real = q => isWod(q) && (SCHEME.test(q.wod) || WODNAME.test(q.name) && q.name !== '와드' || /amrap|\d\s*(?:rounds?|라운드|r(?![a-z]))|\d+-\d+-\d+/i.test(q.wod));
+  if (all.some(real)) { // 와드가 있으면 트레이너 글과 똑같이 읽음
+    for (const d of whole.days) { if (d.title && d.title !== d.label && !d.list.some(q => q.name === d.title)) out.push(named(d.title)); d.note.forEach(note); out.push(...d.list); }
+    return out;
+  }
+  const groups = [];
+  for (const raw of text.split(/\r?\n/)) {
+    let l = raw.normalize('NFKC').replace(/[×✕✖]/g, 'x').replace(/^\s*(?:[-•·▪*]+\s*|\(?\d{1,2}[.)]\s+)/, '').trim(); if (!/[\da-z가-힣]/i.test(l)) continue;
+    l = l.replace(/^(?:오늘은?|아침에?|점심에?|저녁에?)[\s,:]+(?=\S)/, '').replace(/(\d\s*(?:시간|분|초|회|개|번|세트|셋|km|m|kg|lb))(?:이랑|랑|하고|과|와)\s+/gi, '$1\n').replace(/\s*(?:했고|하고|한\s?(?:뒤|다음|후)에?)[,\s]+(?:그리고\s+)?/g, '\n\x02').replace(/[,\s]+그리고\s+/g, '\n\x02');
+    for (let q of l.split('\n')) {
+      const next = q[0] === '\x02'; q = q.replace(/\x02/g, '').trim(); if (!q) continue;
+      const cut = q.replace(/\s*(?:했음|했어요?|했습니다|했다)[.!~]*$|\s+함[.!~]*$/, '').trim(), verb = cut && cut !== q; if (verb) q = cut;
+      if (verb) q = q.replace(/^(\S{2,})[을를](?=\s|$)/, '$1'); if (next && !/^태권도/.test(q)) q = q.replace(/^(\S{2,})도(?=\s)/, '$1');
+      if (!/(?:kg|킬로|키로|lb|파운드|%)/i.test(q)) q = q.replace(/^(\d+(?:\.\d+)?)\s+(?=\d+\s*x\s*\d)/, '@$1 ').replace(/(\s)([2-9]\d|[1-3]\d\d)\s*x\s*(\d{1,2})$/, (m, a, w, n) => guess(q) && +n <= 12 ? `${a}@${w} ${n}회` : m); // "60 5x5", "스내치 40x3"의 앞 숫자는 무게
+      const one = readLine(q), names = q.split(/\s*,\s*/).filter(Boolean);
+      if (one.spec && !one.name && groups.length) groups[groups.length-1].push(q);
+      else if (names.length > 1 && !/\d/.test(q) && names.every(v => v.length <= 12 && !isTalk(v))) names.forEach(v => groups.push([v]));
+      else groups.push([q]);
+    }
+  }
+  for (const g of groups) {
+    const d = readDay(g), l = d.list.filter(q => !isWod(q));
+    if (l.length && l.length === d.list.length) { out.push(...l); d.note.forEach(note); if (d.title) note(d.title); }
+    else { const t = g.join(' '); if (out.length && isTalk(t)) note(t); else out.push({ ...named(t.slice(0, 60)), tip:t.slice(60) }); }
+  }
+  return out;
+}
+// 세트마다 다른 값("60/70/80")은 세트별로 나눠 저장해 그래프와 비교에 쓰임
+function splitRows(x) {
+  const n = +x.sets, c = v => String(v).split('/').map(q => q.trim() === '-' ? '' : q.trim()), w = c(x.weight), p = c(x.reps), fits = a => a.length === n || a.length === 1;
+  return n > 1 && n <= 12 && fits(w) && fits(p) && (w.length === n || p.length === n) ? Array.from({ length:n }, (_, i) => ({ reps:p[i] ?? p[0], weight:w[i] ?? w[0] })) : null;
+}
+function toExtra(q, unit, date) { // 읽은 것 → 저장할 모양. 단위를 안 적었으면 고른 단위, %는 그날 기준 무게로
+  const c = v => String(v || '').slice(0, 20), name = q.name.slice(0, 60);
+  if (isWod(q)) return { name, sets:'', reps:'', weight:'', tip:[q.wod, q.tip].filter(Boolean).join('\n').slice(0, 1000) };
+  let u = q.bare ? unit : q.unit, R = q.rows, weight = q.weight; const tip = [q.tip];
+  if (u === '%' || /%/.test(weight)) {
+    const m = maxOf(db.me.id, refOf({ name }, db.me.id), date), f = v => m && num(v) ? String(near(m.weight * v / 100, m.unit)) : ''; tip.push(R ? R.map(v => v.weight).join('/') + '%' : /%/.test(weight) ? weight : weight + '%');
+    R = R?.map(v => ({ ...v, weight:f(v.weight) })); weight = u === '%' ? f(weight) : ''; u = m?.unit === 'lb' ? 'lb' : '';
+  }
+  const x = { name, sets:c(q.sets), reps:c(q.reps), weight:c(weight) };
+  if (R) { x.rows = R.map(v => ({ reps:c(v.reps), weight:c(v.weight) })); Object.assign(x, flat(x)); } else if (x.sets === '1') x.sets = '';
+  return { ...x, ...(u === 'lb' && /\d/.test(x.weight) ? { unit:'lb' } : {}), tip:tip.filter(Boolean).join(', ').slice(0, 500) };
+}
+const mineNow = f => readMine(f.raw).slice(0, 20).map(q => toExtra(q, f.unit, f.date));
+const minePeek = f => { const l = mineNow(f); return l.length ? `<b class="soft">이렇게 저장돼요</b>${l.map(x => `<div class="xr"><div><b>${esc(x.name)}</b>${extraSpec(x)}</div></div>`).join('')}` : ''; };
 
 // 전에 쓴 같은 운동의 처방. 다른 사람 것이면 무게와 주의점은 가져오지 않음
 const PLAN = ['sets','reps','weight','video','tip','unit','kind','wod','ref'];
@@ -942,12 +997,13 @@ const act = {
     for (const w of of(db.me.id).filter(q => q.date === ui.date)) { const ch = {}; for (const e of w.exercises) { const { as, ...q } = w.log?.entries[e.id] || {}; if (!isWod(e) && some(q) && (as || '') !== v) ch[e.id] = v ? { ...q, as:v } : q; } if (Object.keys(ch).length) put(w, { entries:ch }); }
     draw();
   },
-  xnew(v) { const as = dayUnit(ui.date), old = of(db.me.id).filter(w => w.date <= ui.date).flatMap(extras).filter(x => x.weight).pop(); ui.extra = { w:v, date:ui.date, id:'', name:'', sets:'', reps:'', weight:'', unit:(as || old?.unit) === 'lb' ? 'lb' : '', tip:'' }; draw(); $('#xname').focus(); },
+  xnew(v) { const as = dayUnit(ui.date), old = of(db.me.id).filter(w => w.date <= ui.date).flatMap(extras).filter(x => x.weight).pop(); ui.extra = { w:v, date:ui.date, id:'', name:'', sets:'', reps:'', weight:'', unit:(as || old?.unit) === 'lb' ? 'lb' : '', tip:'', raw:'' }; draw(); $('#xraw').focus(); },
+  xform() { const f = ui.extra, l = f.raw.trim() ? mineNow(f) : [], q = l[0]; if (l.length > 1) return say('운동이 여러 개일 때는 줄글로 저장한 뒤 하나씩 고칠 수 있어요'); delete f.raw; if (q) Object.assign(f, { name:q.name, sets:q.sets, reps:q.reps, weight:q.weight, tip:q.tip, unit:q.weight ? q.unit || '' : f.unit }); draw(); $('#xname').focus(); },
   xedit(v, b) { const x = extras(get(v)).find(q => q.id === b.dataset.x); ui.extra = { w:v, date:ui.date, id:x.id, at:x.at, name:x.name, sets:x.sets || '', reps:x.reps || '', weight:x.weight || '', unit:x.unit || '', tip:x.tip || '' }; draw(); $('#xname').focus(); },
-  xunit(v, b) { ui.extra.unit = v; b.parentNode.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); },
+  xunit(v, b) { ui.extra.unit = v; b.parentNode.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); if ($('#xpeek')) $('#xpeek').innerHTML = minePeek(ui.extra); },
   xcancel() { ui.extra = null; draw(); },
   async xsave(_, b) {
-    const f = ui.extra, name = f.name.trim(); if (!name) { $('#xname').focus(); return say('운동 이름을 적어 주세요'); }
+    const f = ui.extra, name = f.name.trim(), many = f.raw === undefined ? null : mineNow(f); if (many && !many.length) { $('#xraw').focus(); return say('한 운동을 적어 주세요. 예: 러닝 30분'); } if (!many && !name) { $('#xname').focus(); return say('운동 이름을 적어 주세요'); }
     let w = f.w && get(f.w); b.disabled = true;
     if (!w) { // 쉬는 날: 그날 기록장을 먼저 만듦
       seq++;
@@ -955,7 +1011,8 @@ const act = {
       catch (e) { console.error(e); b.disabled = false; return say(['PGRST202','42883'].includes(e.code) ? '쉬는 날 기록은 아직 켜지지 않았습니다. 트레이너에게 알려 주세요' : '저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
       finally { seq++; }
     }
-    put(w, { entries:{ [f.id || '+' + uid()]: { done:true, at:f.at || Date.now(), name, sets:f.sets.trim(), reps:f.reps.trim(), weight:f.weight.trim(), ...(f.unit ? { unit:f.unit } : {}), tip:f.tip.trim() } } });
+    const one = () => { const x = { name, sets:f.sets.trim(), reps:f.reps.trim(), weight:f.weight.trim() }, rows = splitRows(x); return { ...x, ...(rows ? { rows } : {}), ...(f.unit ? { unit:f.unit } : {}), tip:f.tip.trim() }; }, t = Date.now();
+    put(w, { entries:Object.fromEntries((many || [one()]).map((x, i) => [f.id || '+' + uid(), { done:true, at:f.at || t + i, ...x }])) });
     if (ui.extra === f) ui.extra = null; draw();
   },
   async xdel(v, b) {
@@ -1047,7 +1104,7 @@ document.addEventListener('input', e => {
   if (t.dataset.pin !== undefined) { pinned(t); if (t.id === 'pass' && t.value.length === 6) $('#login .pri').click(); return; } // 여섯 자리를 채우면 바로 로그인
   if (t.id === 'raw') { ui.raw = t.value; keepDraft(); }
   if (t.dataset.b) return formInput(t);
-  if (t.dataset.p) { if (ui.extra) ui.extra[t.dataset.p] = t.value; return; }
+  if (t.dataset.p) { if (ui.extra) { ui.extra[t.dataset.p] = t.value; if (t.id === 'xraw') $('#xpeek').innerHTML = minePeek(ui.extra); } return; }
   if (t.dataset.fb) { ui.drafts[t.dataset.fb] = t.value; ls.set('training-fb:' + boxOf, ui.drafts); }
   if (k) { const i = t.closest('[data-i]')?.dataset.i; if (t.dataset.s) ui.edit.exercises[i].rows[t.dataset.s][k === 'rr' ? 'reps' : 'weight'] = t.value; else (i === undefined ? ui.edit : ui.edit.exercises[i])[k] = t.value; keepDraft(); if (i !== undefined) { const g = t.closest('[data-i]').querySelector('.goal'); if (g) g.innerHTML = goal(ui.edit.exercises[i]); } }
   if (t.dataset.f) record(t);
