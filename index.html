@@ -43,9 +43,10 @@ button:disabled{opacity:.4;cursor:default}
 input,textarea,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:46px;width:100%}
 input:focus,textarea:focus,select:focus{border-color:var(--ink)}
 textarea{min-height:92px;resize:vertical}label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--soft)}label>*{font-size:16px;font-weight:400;color:var(--ink)}label>h3{font-size:18px;font-weight:700}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}.wk{flex-wrap:nowrap;text-align:center}.wk button{font-size:24px;line-height:1;width:46px;padding:0}.wk b{font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}.wk{flex-wrap:nowrap;text-align:center}.wk>button{font-size:24px;line-height:1;width:46px;padding:0}.wk b{font-weight:700}
 .soft{color:var(--soft);font-size:15px}
-.days{display:grid;grid-template-columns:repeat(7,1fr);border-block:1px solid var(--line);padding-block:8px;gap:2px}
+.cal{display:grid;gap:10px;min-width:0}.wk>.row{flex-wrap:nowrap;gap:4px}.wk>.row b{white-space:nowrap}.wk .txt{flex:none;padding-inline:6px}
+.days{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-block:1px solid var(--line);padding-block:8px}.days::-webkit-scrollbar{display:none}.week{flex:0 0 100%;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;scroll-snap-align:start;scroll-snap-stop:always}
 .days button{padding:8px 0;display:grid;justify-items:center;line-height:1.15;border:0;border-radius:10px;background:none}.days small{font-size:13px;color:var(--soft);font-weight:500}.days .n{font-size:26px}
 .days button[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}.days button[aria-pressed=true] small{color:inherit}.days i{width:18px;height:4px;border-radius:2px;margin-top:6px}.days i.p{background:light-dark(#c3c5ca,#5a5d66)}.days i.d{background:var(--blue)}.days [aria-pressed=true] i.d{background:light-dark(#86aaff,#2f66e0)}
 .card{display:grid;gap:16px}.box{border:1px solid var(--line);border-radius:14px;padding:22px}
@@ -393,9 +394,25 @@ const head = (title, sub, n, total) => `<header><div class="w"><div class="top">
 const segs = list => list.map(d => `<i${d ? ' style="background:var(--blue)"' : ''}></i>`).join('');
 const themeBox = () => { const v = paint(); return `<div class="theme"><span class="soft">화면</span><div class="seg" role="group" aria-label="화면 밝기">${[['','자동'],['light','밝게'],['dark','어둡게']].map(([k,t]) => `<button type="button" data-a="theme" data-v="${k}" aria-pressed="${v===k}">${t}</button>`).join('')}</div></div>`; };
 const demoNote = () => themeBox() + (store.live ? `<div class="row"><button class="txt" data-a="pw">비밀번호 변경</button><button class="txt" data-a="out">로그아웃</button></div>` : `<p class="soft">예시 회원과 기록으로 움직이는 체험판입니다. 입력한 내용은 이 기기에만 저장됩니다. <button class="txt" data-a="reset">예시 처음으로</button></p>`);
-const weekNav = () => { const m = monday(ui.date); return `<div class="row sp wk"><button data-a="day" data-v="${add(ui.date,-7)}" aria-label="이전 주">‹</button><b>${nice(m).replace(/ \(.*/,'')} ~ ${nice(add(m,6)).replace(/ \(.*/,'')}</b><button data-a="day" data-v="${add(ui.date,7)}" aria-label="다음 주">›</button></div>`; };
-const days = list => { const m = monday(ui.date); return `<div class="days">${[...Array(7)].map((_,i) => { const d = add(m,i), ws = list.filter(w=>w.date===d), done = ws.length && ws.every(w=>w.log?.submitted);
-  return `<button data-a="day" data-v="${d}" aria-pressed="${d===ui.date}" aria-label="${nice(d)}${ws.length?(done?' 완료':' 운동 있음'):''}"><small>${d===today()?'오늘':DOW[(i+1)%7]}</small><span class="n">${day(d).getDate()}</span><i class="${ws.length?(done?'d':'p'):''}"></i></button>`; }).join('')}</div>`; };
+// 날짜 줄: 옆으로 밀면 주 단위로 넘어가고(둘러보기만), 날짜를 누르면 그날을 엶. 앞뒤 4주를 깔아 두고 끝에 가까워지면 다시 깖
+const SPAN = 4, seenWeek = () => ui.peek?.date === ui.date ? ui.peek.m : monday(ui.date);
+const weekName = m => `${nice(m).replace(/ \(.*/,'')} ~ ${nice(add(m,6)).replace(/ \(.*/,'')}`, atToday = m => ui.date === today() && m === monday(today());
+const weekStrip = list => { const at = new Map(), c = seenWeek(); for (const w of list) at.set(w.date, [...(at.get(w.date) || []), w]);
+  return [...Array(SPAN * 2 + 1)].map((_,k) => { const m = add(c, (k - SPAN) * 7); return `<div class="week" data-m="${m}">${[...Array(7)].map((_,i) => { const d = add(m,i), ws = at.get(d) || [], done = ws.length && ws.every(w=>w.log?.submitted);
+    return `<button data-a="day" data-v="${d}" ${m === c ? '' : 'tabindex="-1"'} aria-pressed="${d===ui.date}" aria-label="${nice(d)}${ws.length?(done?' 완료':' 운동 있음'):''}"><small>${d===today()?'오늘':DOW[(i+1)%7]}</small><span class="n">${day(d).getDate()}</span><i class="${ws.length?(done?'d':'p'):''}"></i></button>`; }).join('')}</div>`; }).join(''); };
+let stripList = [], still;
+const days = list => { stripList = list; const m = seenWeek(); return `<div class="cal"><div class="row sp wk"><button data-a="week" data-v="-1" aria-label="이전 주">‹</button><span class="row"><b id="wkname" aria-live="polite">${weekName(m)}</b><button class="txt" id="wktoday" data-a="day" data-v="${today()}" ${atToday(m) ? 'hidden' : ''}>오늘로</button></span><button data-a="week" data-v="1" aria-label="다음 주">›</button></div><div class="days">${weekStrip(list)}</div></div>`; };
+function center() { const el = $('.days'); if (el) el.scrollLeft = SPAN * el.clientWidth; }
+document.addEventListener('scroll', e => {
+  const el = e.target; if (!el.classList?.contains('days') || !el.clientWidth) return;
+  const k = Math.round(el.scrollLeft / el.clientWidth), m = el.children[k]?.dataset.m; if (!m) return;
+  if (m !== seenWeek()) { ui.peek = { date:ui.date, m }; $('#wkname').textContent = weekName(m); $('#wktoday').hidden = atToday(m); }
+  clearTimeout(still); still = setTimeout(() => { // 멈춘 뒤에만 다시 깔아 움직임이 끊기지 않게 함
+    if (!el.isConnected || Math.abs(el.scrollLeft - k * el.clientWidth) > 2) return;
+    if (k < 2 || k > SPAN * 2 - 2) { el.innerHTML = weekStrip(stripList); center(); } else [...el.children].forEach((w, i) => w.querySelectorAll('button').forEach(b => i === k ? b.removeAttribute('tabindex') : b.tabIndex = -1));
+  }, 180);
+}, { capture:true, passive:true });
+let wide = innerWidth; addEventListener('resize', () => { if (wide === innerWidth) return; wide = innerWidth; const el = $('.days'); if (el) { el.innerHTML = weekStrip(stripList); center(); } });
 const comment = w => w.feedback ? `<div class="say"><b>트레이너 코멘트</b>${esc(w.feedback.body)}</div>` : '';
 
 const unsent = w => w.date < today() && w.log && !w.log.submitted && everything(w).some(e => some(w.log.entries[e.id]));
@@ -455,7 +472,7 @@ function memberView() {
     <label>오늘 어땠나요?<select id="ef${w.id}" data-f="effort"><option value="">선택</option>${EFFORT.map(x=>`<option ${l?.effort===x?'selected':''}>${x}</option>`).join('')}</select></label>
     <label>${self?'메모 (나만 봄)':'트레이너에게 남길 말'}<textarea id="me${w.id}" data-f="memo" maxlength="2000" placeholder="${self?'컨디션이나 다음에 바꿀 점':'불편했던 부위나 궁금한 점'}">${esc(l?.memo)}</textarea></label>
     <div class="end">${sendBox(w)}</div>${self?toolRow(w):''}</section>`; }).join('') || `<div class="empty">이날은 쉬는 날입니다.${(x => x ? `<br>다음 운동은 ${nice(x.date)} ${esc(x.title)}입니다.` : '')(list.find(w=>w.date>ui.date))}</div>${self ? '' : extraBox(null, true)}`}
-  ${recent ? `<section class="card"><div class="row sp"><h2>최근 받은 코멘트</h2><button class="txt" data-a="day" data-v="${recent.date}">${nice(recent.date)} 보기</button></div>${comment(recent)}</section>` : ''}${weekNav()}${demoNote()}</main>`;
+  ${recent ? `<section class="card"><div class="row sp"><h2>최근 받은 코멘트</h2><button class="txt" data-a="day" data-v="${recent.date}">${nice(recent.date)} 보기</button></div>${comment(recent)}</section>` : ''}${demoNote()}</main>`;
 }
 function extraBox(w, last) { // 따로 한 운동 목록과 입력칸. 입력값은 ui.extra에 두어 화면이 다시 그려져도 남음
   const l = w ? extras(w) : [], f = ui.extra && ui.extra.w === (w?.id || '') && ui.extra.date === ui.date ? ui.extra : null, can = last && ui.date <= today();
@@ -492,7 +509,7 @@ function coachView() { // 보기 전용
   const list = [...db.coach].reverse(), now = list.filter(w => w.date === ui.date), exs = now.flatMap(w => w.exercises.map(e => !!w.log?.entries[e.id]?.done));
   return head(ui.date === today() ? '동하의 기록' : nice(ui.date), now.length ? now.map(w => esc(w.title)).join(', ') : '예정된 운동이 없습니다', exs.filter(Boolean).length, exs.length) +
   `<main class="w">${days(list)}${now.map(w => `<section class="card box"><div class="row sp"><h2>${esc(w.title)}</h2><span class="tag">${w.log?.submitted ? '완료' : w.log ? '진행 중' : '아직 안 함'}</span></div>${w.note ? `<p>${esc(w.note)}</p>` : ''}
-    ${cmp(w)}</section>`).join('') || '<div class="empty">이날은 동하의 기록이 없습니다.</div>'}${weekNav()}${demoNote()}</main>`;
+    ${cmp(w)}</section>`).join('') || '<div class="empty">이날은 동하의 기록이 없습니다.</div>'}${demoNote()}</main>`;
 }
 const sw = (a, id, on, text, label) => `<button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-a="${a}" data-v="${id}"><span>${text}</span><i></i></button>`;
 function shareView() {
@@ -623,7 +640,7 @@ function detailView() {
   const p = db.members.find(x=>x.id===ui.member), list = of(p.id), now = list.filter(w=>w.date===ui.date), m = monday(ui.date), wk = list.filter(w=>!free(w)&&w.date>=m&&w.date<=add(m,6)), n = wk.filter(w=>w.log?.submitted).length;
   readBell(x => now.includes(x.w));
   return head(esc(p.name), wk.length ? '이 주 운동 완료' : '이 주에는 프로그램이 없습니다', n, wk.length) +
-  `<main class="w"><div class="row sp"><button data-a="home">회원 목록</button></div><div class="row two"><button data-a="sub" data-v="stats">변화 보기</button><button data-a="sub" data-v="best">최고 기록</button></div><div class="row"><button class="txt" data-a="rename">이름 바꾸기</button>${store.live && db.maxes ? '<button class="txt" data-a="newpw">비밀번호 새로 정하기</button>' : ''}</div>${db.canActive?`<div class="row sp"><span>${live(p)?'현재 운동 중인 회원':'쉬고 있는 회원'}</span>${sw('active', p.id, live(p), live(p)?'활성':'비활성', '활성 회원')}</div>`:''}${weekNav()}${days(list)}
+  `<main class="w"><div class="row sp"><button data-a="home">회원 목록</button></div><div class="row two"><button data-a="sub" data-v="stats">변화 보기</button><button data-a="sub" data-v="best">최고 기록</button></div><div class="row"><button class="txt" data-a="rename">이름 바꾸기</button>${store.live && db.maxes ? '<button class="txt" data-a="newpw">비밀번호 새로 정하기</button>' : ''}</div>${db.canActive?`<div class="row sp"><span>${live(p)?'현재 운동 중인 회원':'쉬고 있는 회원'}</span>${sw('active', p.id, live(p), live(p)?'활성':'비활성', '활성 회원')}</div>`:''}${days(list)}
   ${addRow()}
   ${now.map(w => { const l = w.log; return `<section class="card box"><div class="row sp"><h2>${esc(w.title)}</h2><span class="tag ${waiting(w)?'todo':''}">${l?.submitted?(waiting(w)?'코멘트 대기':'확인 완료'):unsent(w)?'안 보냄':l?'진행 중':'아직 안 함'}</span></div>${w.note?`<p>${esc(w.note)}</p>`:''}
     ${cmp(w)}
@@ -910,7 +927,7 @@ function draw(top) {
   if (ui.tab === 'coach' && db && !db.coach) Object.assign(ui, { tab:'home', date:today() }); // 공개가 꺼지면 내 운동으로
   if (ui.member && db && !db.members.some(m=>m.id===ui.member)) { ui.member = null; ui.view = 'home'; }
   $('#app').innerHTML = !db ? loginView() : ui.view==='ask' ? askView(ui.ask) : db.me.role==='member' ? (ui.tab==='coach' && db.coach ? coachView() : ui.tab==='stats' ? statsView(db.me.id) : ui.tab==='best' && db.maxes ? bestView(db.me.id) : memberView()) : ui.view==='edit' ? editView() : ui.view==='mine' ? memberView() : ui.view==='share' ? shareView() : ui.view==='stats' ? statsView(sid()) : ui.view==='best' ? bestView(sid()) : ui.view==='detail' ? detailView() : homeView();
-  sync(); if (top) scrollTo(0,0);
+  center(); sync(); if (top) scrollTo(0,0);
 }
 const go = (view, top=true) => { ui.view = view; ui.bell = false; draw(top); };
 const blank = () => ({ id:uid(), name:'', sets:'3', reps:'10', weight:'', video:'', tip:'' });
@@ -950,7 +967,8 @@ const act = {
     const w = get(v); if (!w) return; readBell(x => x.w === w);
     Object.assign(ui, { tab:'home', sub:'', form:null, pick:'', lift:'', date:w.date, member:db.me.role === 'trainer' ? w.member_id : null }); go(db.me.role === 'trainer' ? 'detail' : 'home');
   },
-  day(v) { ui.date = v; draw(); },
+  day(v) { ui.date = v; ui.peek = null; draw(); },
+  week(v) { const off = Math.round((day(ui.date) - day(monday(ui.date))) / 864e5); ui.date = add(seenWeek(), off + v * 7); ui.peek = null; draw(); }, // 보고 있는 주의 앞뒤 주, 같은 요일
   tab(v, b) {
     if (ui.view === 'edit' && ui.dirty && !sure(b, '저장 안 하고 이동')) return;
     if (ui.form && formList().length && !sure(b, '저장 안 하고 이동')) return;
